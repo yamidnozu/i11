@@ -12,6 +12,8 @@ export interface MountOpts {
   sheet?: string;
   tab?: string;
   autoRun?: boolean;
+  /** Exploración guiada: una pregunta, 1–2 controles clave y el resto en secciones desplegables. No aplica con un reto activo. */
+  guiado?: boolean;
 }
 
 const FIXED_DT = 1 / 120;
@@ -42,6 +44,10 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
   let measures: M = {};
   let tab = opts.tab ?? 'controles';
   let activePreset: Preset | undefined;
+  let guiado = !!opts.guiado && !challenge;
+  const sliders = cfg.params.filter((d) => d.type === 'slider');
+  const claves = cfg.guia?.claves ?? (sliders.length ? sliders : cfg.params).slice(0, 2).map((d) => d.key);
+  const esClave = (d: ParamDef) => guiado && claves.includes(d.key);
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const { width: W, height: H } = cfg.render;
@@ -99,6 +105,9 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
     if (id === 'exp') renderExp();
     if (id === 'retos') renderChallenges();
   }
+  /** Una sección está a la vista si es la pestaña activa o, en modo guiado, si su desplegable está abierto. */
+  const secs: Record<string, HTMLDetailsElement> = {};
+  const visible = (id: string) => (guiado ? !!secs[id]?.open : tab === id);
 
   /* ---------- controles ---------- */
   const presetBox = h('div', { class: 'presets' });
@@ -138,7 +147,8 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
       onchange: () => { if (hasCustom) buildControls(); },
     }), hint);
   }
-  function buildControls() { ctrlBox.replaceChildren(...cfg.params.map(control)); }
+  const keyBox = h('div', { class: 'controls guia-claves' });
+  function buildControls() { keyBox.replaceChildren(...cfg.params.filter(esClave).map(control)); ctrlBox.replaceChildren(...cfg.params.filter((d) => !esClave(d)).map(control)); }
 
   function drawPresets() {
     presetBox.replaceChildren();
@@ -190,7 +200,7 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
   }
   function refreshAll() {
     computeMeasures(); updateReadouts(); updateInsight(); renderTable();
-    if (tab === 'paso') renderSolution();
+    if (visible('paso')) renderSolution();
     draw(); drawGraphs();
     if (finished && cfg.describe) status.textContent = cfg.describe(measures, params);
   }
@@ -281,7 +291,7 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
   const cache = new Map<string, { b: M; a?: M }>();
   const expParams = (e: Experiment, withChange: boolean): Params => ({ ...defaults(cfg), ...e.setup, ...(withChange ? e.cambio ?? {} : {}) });
   function applyExp(e: Experiment, withChange: boolean) { Object.assign(params, expParams(e, withChange)); challenge = undefined; buildControls(); onParams(); }
-  function renderExpIfOpen() { if (tab === 'exp') renderExp(); }
+  function renderExpIfOpen() { if (visible('exp')) renderExp(); }
 
   function compareTable(e: Experiment): HTMLElement {
     let c = cache.get(e.id);
@@ -360,12 +370,55 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
   }
 
   /* ---------- montaje ---------- */
-  root.append(h('div', { class: 'lab' },
-    h('section', { class: 'lab-stage' }, h('figure', { class: 'stage' }, canvas, hud, cajetin), readoutsEl, insightEl, status, graphBox, tableBox),
-    h('aside', { class: 'lab-side' }, tabsEl, ...Object.values(panes)),
-  ));
+  const stageEl = h('section', { class: 'lab-stage' });
+  const side = h('aside', { class: 'lab-side' });
+  const datos = h('details', { class: 'labsec' }, h('summary', {}, 'Ver datos y gráficas'));
+  const SECS: { id: string; t: string }[] = [
+    { id: 'exp', t: 'Predice y comprueba' },
+    { id: 'idea', t: 'Entender la idea y la fórmula' },
+    { id: 'paso', t: 'Resolver paso a paso con tus valores' },
+    { id: 'controles', t: 'Más controles y casos típicos' },
+    { id: 'retos', t: 'Retos' },
+  ];
+  for (const sd of SECS) {
+    if (!panes[sd.id]) continue;
+    const d = h('details', { class: 'labsec', 'data-sec': sd.id }, h('summary', {}, sd.t)) as HTMLDetailsElement;
+    d.addEventListener('toggle', () => { if (!d.open) return; if (sd.id === 'paso') renderSolution(); if (sd.id === 'exp') renderExp(); if (sd.id === 'retos') renderChallenges(); });
+    secs[sd.id] = d;
+  }
+  const quitar = (s: string) => s.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  function pregunta(): string {
+    if (cfg.guia?.pregunta) return cfg.guia.pregunta;
+    const d = cfg.params.find((x) => x.key === claves[0]);
+    const r = cfg.readouts?.[0] ?? Object.keys(cfg.measureLabels ?? {})[0];
+    const med = r ? cfg.measureLabels?.[r] ?? r : '';
+    if (!d) return 'Mueve los controles y observa qué cambia.';
+    return med ? `¿Qué pasa con «${quitar(med)}» si cambias «${quitar(d.label)}»?` : `¿Qué cambia en el escenario si mueves «${quitar(d.label)}»?`;
+  }
+  function layout() {
+    cajetin.hidden = guiado;
+    const centrales = !guiado || cfg.guia?.graficas || !graphCanvases.length;
+    if (centrales) stageEl.replaceChildren(h('figure', { class: 'stage' }, canvas, hud, cajetin), readoutsEl, insightEl, status, graphBox, tableBox);
+    else { datos.replaceChildren(datos.firstChild!, graphBox, tableBox); stageEl.replaceChildren(h('figure', { class: 'stage' }, canvas, hud, cajetin), readoutsEl, insightEl, status, datos); }
+    if (guiado) {
+      for (const p of Object.values(panes)) { p.hidden = false; p.removeAttribute('role'); }
+      for (const [id, d] of Object.entries(secs)) d.replaceChildren(d.firstChild!, panes[id]);
+      if (opts.tab && secs[opts.tab]) secs[opts.tab].open = true;
+      side.replaceChildren(
+        h('section', { class: 'guia' }, h('p', { class: 'eyebrow' }, 'Explora'), h('h3', { class: 'guia-q' }, pregunta()),
+          h('p', { class: 'fine' }, 'Mueve estos controles y mira cómo cambian el escenario y las medidas.'), keyBox),
+        ...Object.values(secs),
+        h('button', { class: 'btn sm ghost guia-modo', type: 'button', onclick: () => { guiado = false; buildControls(); layout(); } }, 'Explorar libremente (todos los controles)'));
+    } else {
+      for (const p of Object.values(panes)) p.setAttribute('role', 'tabpanel');
+      side.replaceChildren(tabsEl, ...Object.values(panes),
+        ...(opts.guiado ? [h('button', { class: 'btn sm ghost guia-modo', type: 'button', onclick: () => { guiado = true; buildControls(); layout(); refreshAll(); } }, 'Volver a la exploración guiada')] : []));
+      selectTab(tab);
+    }
+  }
+  root.append(h('div', { class: 'lab' + (opts.guiado ? ' guiado' : '') }, stageEl, side));
   buildControls(); drawPresets(); buildIdea();
-  selectTab(tab);
+  layout();
   refreshAll(); setPlayLabel();
   document.fonts?.ready.then(() => { if (alive) { draw(); drawGraphs(); } });
   if (cfg.ambient) {

@@ -14,6 +14,8 @@ import { nivelesPanel } from './niveles';
 import { record, itemOf, summary, load, save, hasAccess, dueCards, syncSoon, day, touch } from '../state/store';
 import { DIAG_MAX, diagEstado, diagIniciar, diagElegida, diagTerminar } from '../state/diag';
 import { temaDe, siguientePaso } from './contexto';
+import { estado } from './ruta';
+import { unidadesDe } from '../content/unidades';
 import { listSims, getSim } from '../core/registry';
 import { mountSim } from '../core/engine';
 import { drawThumb } from '../core/thumb';
@@ -120,7 +122,7 @@ export function simPage(id: string): HTMLElement {
       h('div', { class: 'meta' }, u ? h('span', { class: 'tag', style: 'margin:0' }, `Paso del tema: ${u.titulo}`) : h('span', { class: 'sheetno' }, `Laboratorio ${sheetNo(s)}`), h('span', { class: 'tag', style: 'margin:0' }, grupo(s)), dots(s.nivel), h('span', {}, `~${s.tiempoMin} min`))),
     host, pie);
   touch('sim:' + s.id);
-  mountSim(s, host, { sheet: sheetNo(s) });
+  mountSim(s, host, { sheet: sheetNo(s), guiado: true });
   return page;
 }
 
@@ -135,7 +137,7 @@ export function lessons(id?: string): HTMLElement {
     // Si el tema ya tiene su propio paso de laboratorio, no se repite aquí: el botón final lleva a él.
     const labPropio = !!sig && sig.href.startsWith('#/sim/') && l.sim?.id === u?.sim;
     const host = h('div');
-    if (l.sim && !labPropio) { const s = getSim(l.sim.id); if (s) mountSim(s, host); }
+    if (l.sim && !labPropio) { const s = getSim(l.sim.id); if (s) mountSim(s, host, { guiado: true }); }
     return h('div', {}, h('div', { class: 'pagehead' }, h('h1', {}, l.titulo), u ? h('p', { class: 'lede' }, `Paso del tema: ${u.titulo}`) : null),
       ...l.ejemplos.map((e, i) => h('article', { class: 'view-card' }, h('span', { class: 'sheetno' }, `Vista ${i + 1} · ${names[e.angulo] ?? e.angulo}`), h('h3', { style: 'margin-top:10px' }, e.titulo), h('p', {}, e.texto))),
       ...(host.childElementCount ? [h('h2', { style: 'margin-top:34px' }, 'Pruébalo tú'), host] : []), h('div', { class: 'box trick' }, h('span', { class: 'hand' }, 'Truco'), h('p', { style: 'margin:6px 0 0' }, l.truco)),
@@ -243,19 +245,51 @@ export function practice(): HTMLElement {
   });
 }
 
+/** Mínimo de respuestas por área para mostrar una estimación. Con menos, se dice que falta información. */
+const MIN_AREA = 3;
 export function panel(): HTMLElement {
-  const d = load(), s = summary();
-  const weakest = [...AREA_IDS].filter((a) => s.sc[a] !== undefined).sort((a, b) => s.sc[a]! - s.sc[b]!)[0];
-  const text = `Resumen Saber 11 (estimado, no oficial): ${AREA_IDS.map((a) => `${AREAS[a].nombre} ${s.sc[a] ?? '—'}`).join(', ')}. Racha: ${d.streak.count} días.`;
-  const left = h('p', { class: 'mono', style: 'color:var(--acc)' });
+  const d = load(), s = summary(), due = dueCards().length;
+  const medidas = AREA_IDS.filter((a) => (s.n[a] ?? 0) >= MIN_AREA);
+  const weakest = [...medidas].sort((a, b) => s.sc[a]! - s.sc[b]!)[0];
+  const text = `Resumen Saber 11 (estimado, no oficial): ${AREA_IDS.map((a) => `${AREAS[a].nombre} ${medidas.includes(a) ? s.sc[a] : 'sin datos suficientes'}`).join(', ')}. Racha: ${d.streak.count} días.`;
+  const left = h('p', { class: 'fine' });
   const paintLeft = () => { left.textContent = d.examDay ? (d.examDay >= day() ? `Faltan ${d.examDay - day()} días para el examen.` : 'La fecha ya pasó.') : ''; };
   paintLeft();
-  return h('div', {}, head('Mi progreso', 'Aquí ves cómo vas: tu puntaje estimado, qué áreas te faltan y qué repasar. Vuelve cuando termines una práctica.'),
-    d.answers.length === 0 ? h('div', { class: 'box trick' }, h('b', {}, 'Aún no tienes datos'), h('p', { style: 'margin:.4rem 0 .8rem' }, 'Haz el diagnóstico (unos 20 minutos) y aquí verás tu puntaje estimado, tus áreas más fuertes y qué repasar.'), h('a', { class: 'btn primary', href: '#/diag' }, 'Hacer el diagnóstico')) : h('div', { class: 'stats' }, h('div', { class: 'stat' }, h('b', {}, String(d.streak.count)), h('span', {}, `días de racha · ${d.streak.freezes} congeladores`)), h('div', { class: 'stat' }, h('b', {}, String(d.answers.length)), h('span', {}, 'preguntas respondidas')), h('div', { class: 'stat' }, h('b', {}, String(dueCards().length)), h('span', {}, 'repasos para hoy'))),
-    ...(d.answers.length === 0 ? [] : [resultView()]),
-    weakest ? h('div', { class: 'box trick' }, h('span', { class: 'hand' }, 'Recomendación'), h('p', { style: 'margin:6px 0 0' }, `Practica ${AREAS[weakest].nombre}: es tu área más baja ahora.`)) : null,
-    h('div', { class: 'box' }, h('label', { for: 'exam' }, h('b', {}, 'Fecha del examen (opcional)')), h('p', { class: 'fine', style: 'margin:.2rem 0' }, 'Con ella, la pantalla Hoy te cuenta cuántos días faltan.'), h('div', { style: 'max-width:260px;margin:8px 0' }, h('input', { id: 'exam', type: 'date', value: d.examDay ? new Date(d.examDay * 86400000).toISOString().slice(0, 10) : '', onchange: (e: Event) => { const v = (e.target as HTMLInputElement).value; d.examDay = v ? Math.floor(Date.parse(v) / 86400000) : undefined; save(); paintLeft(); } })), left),
-    h('div', { class: 'box' }, h('h2', { style: 'font-size:1.3rem' }, 'Para tu profe o tu familia'), h('p', {}, 'Copia este resumen y envíalo por WhatsApp o correo para que te acompañen:'), h('textarea', { readonly: true, rows: 3, class: 'share', 'aria-label': 'Resumen para compartir' }, text), h('button', { class: 'btn', type: 'button', onclick: () => navigator.clipboard?.writeText(text) }, 'Copiar resumen')));
+  if (!d.answers.length) return h('div', {}, head('Mi progreso', 'Aquí verás qué has aprendido y qué te conviene reforzar.'),
+    h('section', { class: 'hoymain' }, h('h2', {}, 'Aún no tenemos suficiente información'), h('p', { class: 'lede' }, `Con el diagnóstico (${DIAG_MAX} preguntas, unos 20 minutos) estimamos tu nivel en cada área.`), h('a', { class: 'btn primary big', href: '#/diag?empezar=1' }, 'Conocer mi nivel')));
+
+  // 1. Recomendación con su razón y acceso directo.
+  const rec = weakest
+    ? h('section', { class: 'hoymain' }, h('p', { class: 'eyebrow' }, 'Lo que más te conviene ahora'), h('h2', {}, `Reforzar ${AREAS[weakest].nombre}`),
+      h('p', { class: 'lede' }, `Es tu área con el puntaje estimado más bajo: ${s.sc[weakest]} de 100 (± ${Math.round(s.se[weakest]!)}, orientativo).`),
+      h('a', { class: 'btn primary big', href: `#/sesion?area=${weakest}` }, `Practicar ${AREAS[weakest].nombre}`),
+      due ? h('p', { class: 'hoyres' }, `También tienes ${due} ${due === 1 ? 'pregunta' : 'preguntas'} para repasar hoy. `, h('a', { href: '#/sesion?modo=repaso' }, 'Repasar')) : null)
+    : h('section', { class: 'hoymain' }, h('h2', {}, 'Aún no tenemos suficiente información'), h('p', { class: 'lede' }, `Necesitamos al menos ${MIN_AREA} respuestas por área para estimar tu nivel.`), h('a', { class: 'btn primary big', href: '#/diag?empezar=1' }, diagEstado().estado === 'curso' ? 'Continuar el diagnóstico' : 'Hacer el diagnóstico'));
+
+  // 2. Áreas: estimación solo con datos suficientes y temas con denominador real.
+  const filas = AREA_IDS.map((a) => {
+    const us = unidadesDe(a), es = us.map(estado);
+    const visto = es.filter((e) => e.lab || e.lec).length, practicado = es.filter((e) => e.hechas > 0).length, dominado = es.filter((e) => e.nivel === 'dominada').length;
+    const v = medidas.includes(a) ? s.sc[a]! : undefined;
+    return h('li', { class: 'prow' },
+      h('div', { class: 'prow-h' }, h('b', {}, AREAS[a].nombre), h('span', {}, v === undefined ? `Aún no tenemos suficiente información (${s.n[a] ?? 0} de ${MIN_AREA} respuestas)` : `${v} de 100 · ${NIVELES[a][nivelIndex(a, Math.round(v))].nombre}`)),
+      v === undefined ? null : h('div', { class: 'bar', role: 'img', 'aria-label': `${AREAS[a].nombre}: ${v} de 100` }, h('i', { style: `width:${v}%` })),
+      us.length ? h('p', { class: 'fine' }, `Temas: ${visto} de ${us.length} ${visto === 1 ? 'visto' : 'vistos'} · ${practicado} ${practicado === 1 ? 'practicado' : 'practicados'} · ${dominado} ${dominado === 1 ? 'dominado' : 'dominados'}`) : null);
+  });
+  const global = medidas.length === AREA_IDS.length && s.global !== null ? h('p', {}, h('b', {}, `Puntaje global estimado: ${s.global} de 500`), ` (± ${Math.round(s.gse)}). Es una estimación orientativa, no un resultado oficial.`) : h('p', { class: 'fine' }, 'El puntaje global se estima cuando hay datos suficientes en las cinco áreas.');
+
+  return h('div', {}, head('Mi progreso', 'Qué has aprendido y qué te conviene reforzar.'),
+    rec,
+    h('section', { class: 'psec' }, h('h2', {}, 'Por área'), global, h('ul', { class: 'prows' }, ...filas),
+      h('p', { class: 'fine' }, '«Visto» es abrir la lección o el laboratorio; «practicado», responder alguna pregunta del tema; «dominado», responderlas todas y acertar al menos 8 de cada 10.')),
+    h('p', { class: 'hoyres' }, `${d.streak.count} ${d.streak.count === 1 ? 'día' : 'días'} de racha · ${d.answers.length} preguntas respondidas · ${due} repasos para hoy.`),
+    h('details', { class: 'labsec' }, h('summary', {}, 'Ver detalle: radar, márgenes y niveles'), resultView()),
+    h('details', { class: 'labsec' }, h('summary', {}, 'Fecha del examen (opcional)'), h('p', { class: 'fine' }, 'Con ella, Hoy te cuenta cuántos días faltan. Se guarda solo en este dispositivo.'), h('div', { style: 'max-width:260px;margin:8px 0' }, h('label', { for: 'exam', class: 'sr-only' }, 'Fecha del examen'), h('input', { id: 'exam', type: 'date', value: d.examDay ? new Date(d.examDay * 86400000).toISOString().slice(0, 10) : '', onchange: (e: Event) => { const v = (e.target as HTMLInputElement).value; d.examDay = v ? Math.floor(Date.parse(v) / 86400000) : undefined; save(); paintLeft(); } })), left),
+    h('details', { class: 'labsec' }, h('summary', {}, 'Compartir con tu profe o tu familia'), h('p', {}, 'Solo se comparte si tú copias y envías este resumen:'), h('textarea', { readonly: true, rows: 3, class: 'share', 'aria-label': 'Resumen para compartir' }, text), (() => {
+      const msg = h('span', { role: 'status', class: 'fine' });
+      return h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { navigator.clipboard?.writeText(text).then(() => { msg.textContent = 'Copiado.'; }, () => { msg.textContent = 'No se pudo copiar; selecciona el texto y cópialo.'; }); } }, 'Copiar resumen'), msg);
+    })()),
+    h('p', { class: 'fine' }, DISCLAIMER));
 }
 
 export async function payPage(): Promise<HTMLElement> {

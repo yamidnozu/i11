@@ -106,4 +106,6 @@ export interface SimConfig<S = any> {
   insight?: Extra['insight'];
   readouts?: string[];
   ambient?: boolean;
+  /** Modo guiado: pregunta de exploración, controles clave (por defecto, los dos primeros deslizadores) y si las gráficas son centrales. */
+  guia?: { pregunta?: string; claves?: string[]; graficas?: boolean };
 }

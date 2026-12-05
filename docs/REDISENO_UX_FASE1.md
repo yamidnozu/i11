@@ -19,9 +19,11 @@ Rama `rediseno/ux-fase1`, 2026-12-05. Aplica parte de la especificación de redi
 | Simulacros | «Empezar de nuevo» era el botón principal | «Continuar donde iba» es el principal; reiniciar pide confirmación. Un intento entregado ya no figura «en curso» |
 | Navegación | Iconos de mapa y paletas sueltos | Menú «Más» con Todo el contenido, Mapa y Colores (Escape cierra y devuelve el foco) |
 | Celular | Paneles con desplazamiento interno y feedback recortado | Desplazamiento normal; barra de sesión fija arriba; «Siguiente pregunta» fija abajo cuando ya se puede usar; dock oculto durante una sesión |
+| Progreso | Radar, barras y cifras primero; sin recomendación clara | Primero «Lo que más te conviene ahora» con su motivo y botón «Practicar {área}»; por área, puntaje solo con 3 o más respuestas y temas vistos / practicados / dominados sobre el total real; radar, fecha y compartir en secciones desplegables |
+| Laboratorio | Cinco pestañas, todos los controles, gráficas, tabla y cajetín a la vez | Modo guiado: pregunta de exploración, 2 controles clave y secciones «Predice y comprueba», «Entender la idea y la fórmula», «Resolver paso a paso con tus valores», «Más controles y casos típicos» y «Retos»; gráficas y tabla en «Ver datos y gráficas» salvo donde son centrales (Lotka-Volterra); botón para explorar libremente y volver. Los retos dentro de preguntas siguen igual |
 | Texto de pago obsoleto | «Contenido de pago… COP 29.900» | Mensaje neutral; el contenido sigue gratis |
 
-Archivos nuevos: `src/state/diag.ts` (estado del diagnóstico en `saber11.diag`) y `src/ui/contexto.ts` (contexto de tema y siguiente paso).
+El motor (`src/core/engine.ts`, `types.ts`) se editó con permiso del dueño y quedó otra vez de solo lectura. Archivos nuevos: `src/state/diag.ts` (estado del diagnóstico en `saber11.diag`) y `src/ui/contexto.ts` (contexto de tema y siguiente paso).
 
 ## Decisiones
 
@@ -42,13 +44,13 @@ PASÓ = comprobado en esta fase. NO VERIFICADO = no se probó o falta trabajo.
 | UX-04 | PASÓ | Tema → lección → laboratorio → práctica → resumen → volver al tema, comprobado con `u-proyectil` |
 | UX-05 | PASÓ | Cambiar de C a B antes de comprobar; doble clic en «Comprobar» registró 1 respuesta |
 | UX-06 | NO VERIFICADO | La hoja del profe, guía, voz, pizarra y borrador no se tocaron, pero no se recorrieron completas |
-| UX-07 | PASÓ (sin cambios) | No se tocó el motor; las pruebas de laboratorio pasan. Falta el rediseño de laboratorios (sección 8) |
+| UX-07 | PASÓ | Proyectil y Lotka en modo guiado: pregunta, 2 controles, paso a paso que se recalcula, experimento con tabla, cambio a modo libre y regreso. Lecciones con laboratorio también. Las pruebas de laboratorio pasan |
 | UX-08 | PASÓ | Diagnóstico sin pista ni corrección; parcial se muestra como «en curso» |
 | UX-09 | PASÓ (parcial) | Botones de inicio corregidos. No se hizo un simulacro completo |
 | UX-10 | PASÓ (parcial) | Diagnóstico: salir y volver retoma sin duplicar. La sesión de práctica no se guarda a mitad, y la interfaz no lo promete |
 | UX-11 | PASÓ (parcial) | 375 px sin desplazamiento horizontal en sesión. No se probaron 320, 768, 1024 ni zoom 200 % |
 | UX-12 | NO VERIFICADO | Mejoras: foco visible, flechas en opciones, Escape en «Más», objetivos de 44 px. Sin lector de pantalla ni auditoría de contraste |
-| UX-13 | PASÓ | Hoy dice «aún no tenemos suficiente información» si faltan áreas; el global se muestra con margen y «orientativo» |
+| UX-13 | PASÓ | Progreso: área con menos de 3 respuestas dice «aún no tenemos suficiente información»; el global solo con las 5 áreas medidas. Hoy dice «aún no tenemos suficiente información» si faltan áreas; el global se muestra con margen y «orientativo» |
 | UX-14 | PASÓ | `hasAccess` sin cambios; las paletas siguen siendo lo único premium; Wompi sin tocar |
 | UX-15 | NO VERIFICADO | Rutas antiguas conservadas; falta recorrer todas con y sin `VITE_ICFES` |
 | UX-16 | PASÓ | `typecheck`, `npm test` (195), `VITE_ICFES=1` (812), `validar` (76) y `build` pasan |
@@ -59,8 +61,7 @@ PASÓ = comprobado en esta fase. NO VERIFICADO = no se probó o falta trabajo.
 
 ## Pendiente para las siguientes fases
 
-1. Laboratorios en modo guiado: pregunta de exploración, 1–2 controles y el resto en «Más controles» / «Ver datos y gráficas» (sección 8).
-2. Página de Progreso: recomendación primero, «visto / practicado / dominado» y radar como detalle (sección 10).
+1. Laboratorios: escribir `guia.pregunta` a mano en cada uno (hoy se arma con la etiqueta del control y la primera medida) y marcar `guia.graficas` en MRUA (`src/sims/mrua.ts` es de solo lectura).
 3. Aprender: lista por áreas con búsqueda, en lugar de rejilla de tarjetas (sección 5).
 4. Sistema de diseño: tokens y limpieza de la cascada de `style.css` (sección 11).
 5. Accesibilidad: lector de pantalla, contraste en claro y oscuro con todas las paletas, zoom 200 % y 320 px (sección 12).

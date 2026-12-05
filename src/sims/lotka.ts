@@ -42,6 +42,7 @@ export const lotkaSim: SimConfig<LVState> = {
       return { amplitud_presas: l.xmax - l.xmin, eq_presas: q.gamma / q.delta, eq_depredadores: q.alpha / q.beta, deriva_invariante: Math.abs(l.V - traj[0].V) / Math.abs(traj[0].V) };
     },
   },
+  guia: { graficas: true },
   graphs: [
     { id: 'xt', x: 't', y: 'presas', title: 'Presas vs t' },
     { id: 'yt', x: 't', y: 'depredadores', title: 'Depredadores vs t' },

@@ -1044,3 +1044,22 @@ body.foco .crumb{display:none}
   body.actividad main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .qcard.dos .qright{max-height:none;overflow:visible}
 }
+
+/* Progreso */
+.psec{margin:1.2rem 0;max-width:52rem}
+.prows{list-style:none;margin:.6rem 0;padding:0}
+.prow{padding:.8rem 0;border-bottom:1px solid var(--line)}
+.prow-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem 1rem}
+.prow-h span{color:var(--mut)}
+.prow .bar{margin:.45rem 0 .2rem}.prow .fine{margin:.2rem 0 0}
+/* Secciones desplegables (Progreso y laboratorio guiado) */
+details.labsec{border-top:1px solid var(--line);padding:.1rem 0}
+details.labsec>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+
+/* Laboratorio guiado */
+.guia{padding:.2rem 0 1rem;border-bottom:1px solid var(--line);margin-bottom:.4rem}
+.guia .eyebrow{margin:0}
+.guia-q{font-size:1.15rem;line-height:1.35;margin:.25rem 0 .4rem}
+.guia .fine{margin:0 0 .6rem}
+.lab-side details.labsec>.pane{padding:.2rem 0 .8rem}
+.guia-modo{margin-top:.8rem}
