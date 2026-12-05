@@ -1086,3 +1086,44 @@ details.labsec>summary{cursor:pointer;font-weight:600;min-height:44px;display:fl
 .ro .ro-ayuda{display:block;font-size:.8rem;line-height:1.35;color:var(--mut);margin-top:.25rem}
 .graph .graph-t{font-weight:600;margin:0 0 .3rem}
 .graph .graph-l{font-size:.85rem;line-height:1.4;color:var(--mut);margin:.35rem 0 0}
+
+/* ───────── Misiones de laboratorio (src/ui/mision.ts) ───────── */
+.mis{display:grid;gap:14px;max-width:820px}
+.mis-cab h2{margin:.1rem 0 .3rem;font-size:1.45rem}
+.mis-eyebrow{margin:8px 0 0;font:600 .78rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.mis-hist{margin:0;font-size:1.12rem;line-height:1.55}
+.mis-prog{display:flex;gap:6px}
+.mis-prog i{flex:1;height:6px;border-radius:3px;background:var(--line2)}
+.mis-prog i.on{background:var(--ok)}.mis-prog i.now{background:var(--acc)}
+.mis-panel{display:grid;gap:8px}
+.mis-canvas{display:block;width:100%;height:auto;border-radius:14px}
+.mis-cont{display:flex;gap:10px;flex-wrap:wrap}
+.mis-n{display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);font-size:1rem}
+.mis-n b{font:700 1.5rem var(--mono)}
+.mis-emo{font-size:1.5rem;line-height:1}
+.mis-n .up{color:var(--ok);font-size:.85rem;font-weight:600}.mis-n .down{color:var(--bad);font-size:.85rem;font-weight:600}
+.mis-tiempo{color:var(--mut);font-size:.9rem}
+.mis-graf{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.mis-graf figcaption{color:var(--mut);font-size:.9rem;margin-bottom:6px}
+.mis-zona{display:grid;gap:10px;justify-items:start}
+.mis-q{min-width:0}
+.mis-prog i.mal{background:var(--hl)}
+.mis-lab{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--line2);border-radius:14px;background:var(--panel)}
+.mis-lab h3{margin:0;font-size:1.15rem}
+.mis-nota{margin:0;color:var(--mut);line-height:1.5}
+.mis-botones{display:flex;flex-wrap:wrap;gap:8px}
+.mis-botones .btn.right{border-color:var(--ok);color:var(--ok)}
+.mis-pie{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.mis-pista{margin:0;color:var(--mut)}
+.mis-ops{width:100%;margin:0}.mis-ops .opt{font-size:1.02rem}
+.mis-fb{width:100%;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line2);border-left:6px solid var(--acc);background:var(--panel)}
+.mis-fb.ok{border-left-color:var(--ok)}.mis-fb.no{border-left-color:var(--hl)}
+.mis-fb p{margin:.2rem 0 .7rem;line-height:1.55}
+.mis-fb-t{font-weight:700;font-size:1.1rem}
+.mis-ctl{width:100%;display:grid;gap:6px}
+.mis-ctl label{font-weight:600}
+.mis-ctl-r{display:flex;align-items:center;gap:10px}
+.mis-ctl-r input{flex:1;min-width:0}
+.mis-valor{font:700 1.6rem var(--mono);min-width:2.5ch;text-align:right}
+.mis-completo{margin-top:22px;max-width:none}
+@media (max-width:560px){.mis-hist{font-size:1.02rem}.mis-n{padding:6px 10px}.mis-n b{font-size:1.25rem}}

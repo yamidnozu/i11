@@ -15,6 +15,8 @@ import { record, itemOf, summary, load, save, hasAccess, dueCards, syncSoon, day
 import { DIAG_MAX, diagEstado, diagIniciar, diagElegida, diagTerminar } from '../state/diag';
 import { temaDe, siguientePaso } from './contexto';
 import { conGuia } from '../content/guias';
+import { misionesDe } from '../content/misiones';
+import { mountMisiones } from './mision';
 import { estado } from './ruta';
 import { unidadesDe } from '../content/unidades';
 import { listSims, getSim } from '../core/registry';
@@ -117,13 +119,16 @@ export function simPage(id: string): HTMLElement {
   const pie = u && sig
     ? h('div', { class: 'row between', style: 'margin-top:34px' }, h('a', { class: 'btn', href: `#/unidad/${u.id}` }, `Volver a ${u.titulo}`), h('a', { class: 'btn primary', href: sig.href }, sig.texto))
     : h('div', { class: 'row between', style: 'margin-top:34px' }, h('a', { class: 'btn', href: '#/sims' }, 'Todos los laboratorios'), h('a', { class: 'btn primary', href: `#/sim/${nx.id}` }, `Siguiente laboratorio: ${nx.title.split(':')[0]}`));
+  const mis = misionesDe(s.id);
   const page = h('div', {},
-    h('div', { class: 'pagehead' }, h('h1', {}, s.title),
-      s.learn ? h('p', { class: 'lede', html: rich(s.learn.resumen) }) : null,
+    h('div', { class: 'pagehead' }, h('h1', {}, mis ? mis.titulo : s.title),
+      mis ? h('p', { class: 'lede' }, mis.intro) : s.learn ? h('p', { class: 'lede', html: rich(s.learn.resumen) }) : null,
       h('div', { class: 'meta' }, u ? h('span', { class: 'tag', style: 'margin:0' }, `Paso del tema: ${u.titulo}`) : h('span', { class: 'sheetno' }, `Laboratorio ${sheetNo(s)}`), h('span', { class: 'tag', style: 'margin:0' }, grupo(s)), dots(s.nivel), h('span', {}, `~${s.tiempoMin} min`))),
     host, pie);
   touch('sim:' + s.id);
-  mountSim(conGuia(s), host, { sheet: sheetNo(s), guiado: true });
+  // Con misiones, el estudiante empieza por ellas; el laboratorio completo queda al final, desplegable.
+  if (mis) mountMisiones(s, mis, host, (el) => mountSim(conGuia(s), el, { sheet: sheetNo(s) }));
+  else mountSim(conGuia(s), host, { sheet: sheetNo(s), guiado: true });
   return page;
 }
 

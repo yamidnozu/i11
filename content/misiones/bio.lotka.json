@@ -1,0 +1,143 @@
+{
+  "sim": "bio.lotka",
+  "codigo": "lot",
+  "titulo": "Presas y depredadores",
+  "intro": "Cinco preguntas tipo Saber 11 sobre cómo se afectan dos poblaciones. Responde como en el examen y después compruébalo en el laboratorio, con conejos y zorros.",
+  "unidad": "u-ecologia",
+  "escena": {
+    "tipo": "poblaciones",
+    "lugar": "un prado",
+    "tiempo": "meses",
+    "actores": [
+      { "serie": "presas", "nombre": "Conejos", "emoji": "🐇", "color": "#5FCB9A" },
+      { "serie": "depredadores", "nombre": "Zorros", "emoji": "🦊", "color": "#F0846F" }
+    ]
+  },
+  "base": { "alpha": 1, "beta": 0.1, "delta": 0.02, "gamma": 0.5 },
+  "misiones": [
+    {
+      "id": "llegan-zorros",
+      "competencia": "Explicación de fenómenos",
+      "nivel": 2,
+      "contexto": "En un prado viven 40 conejos. Los zorros de la región se alimentan de ellos. En cierto momento llegan al prado 20 zorros.",
+      "pregunta": "Lo más probable es que, en los meses siguientes,",
+      "opciones": [
+        "la población de conejos disminuya, porque aumenta la cantidad de conejos que son cazados.",
+        "la población de conejos aumente, porque los zorros controlan a otras especies que compiten con ellos.",
+        "la población de zorros aumente sin límite, porque siempre tendrá alimento disponible.",
+        "las dos poblaciones se mantengan iguales, porque el prado está en equilibrio."
+      ],
+      "correcta": 0,
+      "explicacion": "Con más depredadores, cada mes se cazan más conejos de los que alcanzan a nacer, y la población de conejos disminuye (de 40 a unos 7 en dos meses). Es la relación depredador-presa: el aumento del depredador reduce a la presa.",
+      "distractores": [
+        "",
+        "El enunciado no menciona otras especies. La única relación descrita es que los zorros cazan conejos, y eso los hace disminuir.",
+        "El alimento de los zorros son los conejos, y estos disminuyen. Sin alimento, los zorros no pueden aumentar sin límite.",
+        "La llegada de 20 zorros cambia el sistema: ya no está en equilibrio, por eso las poblaciones cambian."
+      ],
+      "params": { "x0": 40, "y0": 20 },
+      "duracion": 2,
+      "resultado": { "serie": "presas", "es": "baja" },
+      "comprobar": "Mira el contador de conejos mientras pasan los meses."
+    },
+    {
+      "id": "tabla-zorros",
+      "competencia": "Indagación",
+      "nivel": 2,
+      "contexto": "Unos estudiantes contaron cada mes los conejos y los zorros de una zona. Estos son sus registros:",
+      "figura": { "tipo": "tabla", "hasta": 3, "cada": 1, "cols": ["Mes", "Conejos", "Zorros"], "titulo": "Conejos y zorros contados cada mes" },
+      "pregunta": "¿Cuál es la explicación más adecuada para lo que ocurre con los zorros entre el mes 0 y el mes 3?",
+      "opciones": [
+        "Al inicio hay pocos conejos, entonces los zorros tienen poco alimento y su población disminuye.",
+        "Los conejos aumentan y compiten con los zorros por el alimento, por eso los zorros disminuyen.",
+        "Los zorros se van de la zona porque hay demasiados conejos.",
+        "Los zorros disminuyen porque se reproducen más lento que los conejos cuando hay alimento de sobra."
+      ],
+      "correcta": 0,
+      "explicacion": "En los primeros meses hay muy pocos conejos (10 y 11), así que los zorros no encuentran suficiente alimento y bajan de 10 a 5. Como quedan menos zorros, los conejos pueden recuperarse: por eso suben de 10 a 25.",
+      "distractores": [
+        "",
+        "Los conejos son el alimento de los zorros, no sus competidores. Además, cuando los zorros empiezan a bajar los conejos todavía son pocos.",
+        "Al inicio no hay demasiados conejos sino muy pocos. La tabla no da información sobre migración.",
+        "Al inicio no hay alimento de sobra: hay apenas 10 conejos. Los zorros bajan por falta de alimento."
+      ],
+      "params": { "x0": 10, "y0": 10 },
+      "duracion": 3,
+      "resultado": { "serie": "depredadores", "es": "baja" },
+      "comprobar": "Fíjate en que los zorros bajan justo cuando hay pocos conejos, y que después los conejos se recuperan."
+    },
+    {
+      "id": "grafica-picos",
+      "competencia": "Indagación",
+      "nivel": 3,
+      "contexto": "La gráfica muestra el número de conejos y de zorros en una zona durante 12 meses.",
+      "figura": { "tipo": "grafica", "hasta": 12, "titulo": "Conejos y zorros durante 12 meses" },
+      "pregunta": "A partir de la gráfica, es correcto afirmar que",
+      "opciones": [
+        "la población de zorros llega a su máximo antes que la de conejos.",
+        "la población de zorros llega a su máximo unos meses después que la de conejos.",
+        "las dos poblaciones llegan a su máximo al mismo tiempo.",
+        "la población de conejos disminuye durante todo el año."
+      ],
+      "correcta": 1,
+      "explicacion": "Los conejos llegan a su máximo cerca del mes 5 y los zorros cerca del mes 7. Primero aumenta la presa y, cuando hay mucho alimento, aumenta el depredador.",
+      "distractores": [
+        "Es al revés: en la gráfica, la línea continua (conejos) alcanza su punto más alto antes que la punteada (zorros).",
+        "",
+        "Los puntos más altos de las dos líneas no coinciden: hay unos dos meses de diferencia.",
+        "La línea de los conejos sube y baja: aumenta hasta el mes 5, baja, y vuelve a subir al final."
+      ],
+      "params": { "x0": 15, "y0": 10 },
+      "duracion": 12,
+      "resultado": { "pico": ["presas", "depredadores"] },
+      "comprobar": "Mira la gráfica mientras se dibuja: ¿qué línea llega primero a su punto más alto?"
+    },
+    {
+      "id": "por-que-despues",
+      "competencia": "Explicación de fenómenos",
+      "nivel": 3,
+      "contexto": "En un ecosistema, el máximo de la población de zorros siempre ocurre algunos meses después del máximo de la población de conejos.",
+      "pregunta": "¿Cuál es la razón de ese retraso?",
+      "opciones": [
+        "Los zorros dejan de cazar cuando hay muchos conejos, y vuelven a cazar después.",
+        "Cuando hay más conejos, los zorros tienen más alimento; así sobreviven y se reproducen más, pero eso toma tiempo.",
+        "Los conejos se reproducen solo cuando hay pocos zorros.",
+        "Los zorros se reproducen más cuando hay pocos conejos, porque tienen más espacio."
+      ],
+      "correcta": 1,
+      "explicacion": "La población de zorros depende de su alimento. Cuando los conejos aumentan, más zorros sobreviven y tienen crías, pero eso no es inmediato: por eso el máximo de zorros llega después del de conejos.",
+      "distractores": [
+        "Con más presas disponibles, los depredadores cazan más, no menos.",
+        "",
+        "Los conejos se reproducen siempre. Lo que cambia con los zorros es cuántos son cazados.",
+        "Con pocos conejos, los zorros tienen poco alimento y su población disminuye."
+      ],
+      "params": { "x0": 15, "y0": 10 },
+      "duracion": 12,
+      "resultado": { "pico": ["presas", "depredadores"] },
+      "comprobar": "Mira cómo los zorros empiezan a aumentar cuando ya hay muchos conejos en el prado."
+    },
+    {
+      "id": "equilibrio",
+      "competencia": "Uso comprensivo del conocimiento científico",
+      "nivel": 4,
+      "contexto": "En un prado hay 10 zorros. Un estudiante quiere saber con cuántos conejos al inicio las dos poblaciones se mantienen constantes mes tras mes, sin subir ni bajar.",
+      "pregunta": "Según el modelo del laboratorio, ¿con cuántos conejos ocurre esto?",
+      "opciones": ["10 conejos", "25 conejos", "40 conejos", "60 conejos"],
+      "correcta": 1,
+      "explicacion": "Con 25 conejos y 10 zorros, los conejos que nacen son los mismos que cazan los zorros, y los zorros que nacen son los mismos que mueren. Las dos poblaciones quedan quietas: es el punto de equilibrio.",
+      "distractores": [
+        "Con 10 conejos hay poco alimento: los zorros disminuyen y luego los conejos aumentan. Las poblaciones suben y bajan.",
+        "",
+        "Con 40 conejos hay alimento de sobra: los zorros aumentan y después cazan muchos conejos. No se mantienen constantes.",
+        "Con 60 conejos las poblaciones suben y bajan todavía más que con 40."
+      ],
+      "params": { "y0": 10 },
+      "duracion": 12,
+      "porOpcion": { "param": "x0", "valores": [10, 25, 40, 60] },
+      "meta": { "serie": "presas", "es": "igual", "tol": 3 },
+      "comprobar": "Prueba cada opción y mira cuál deja las dos poblaciones quietas."
+    }
+  ],
+  "cierre": "Ya sabes leer cómo se afectan dos poblaciones: la presa sube primero, el depredador la sigue unos meses después, y las dos suben y bajan por turnos alrededor de un punto de equilibrio."
+}

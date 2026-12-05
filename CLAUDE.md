@@ -39,7 +39,7 @@ $env:VITE_FREE_MODE = '1'; $env:VITE_ICFES = '1'; npm run dev
 
 - `VITE_FREE_MODE=1`: desbloquea las paletas.
 - `VITE_ICFES=1`: incluye el contenido oficial. **Solo para uso local** (ver Licencia).
-- Pruebas: 226 sin contenido ICFES, 843 con él (`$env:VITE_ICFES='1'; npx vitest run`).
+- Pruebas: 235 sin contenido ICFES, 852 con él (`$env:VITE_ICFES='1'; npx vitest run`).
 - `npm run validar`: revisa el contenido. `npm run build`: compila a `dist/`.
 - Vista previa en la app de escritorio: configuración `saber11` en `.claude/launch.json` (local, sin versionar, puerto 5173, activa ambas variables).
 - `npm run gen` y `npm run queue` no funcionan: `tools/generate/` está vacío.
@@ -55,6 +55,7 @@ $env:VITE_FREE_MODE = '1'; $env:VITE_ICFES = '1'; npm run dev
 | `src/state/store.ts` | Estado local (`saber11.v1`), dificultad por nivel, sincronización |
 | `src/core/`, `src/sims/`, `src/learn/` | Motor de laboratorios, 11 simuladores y su parte pedagógica |
 | `src/lab/` | Laboratorios definidos 100 % en JSON |
+| `content/misiones/`, `src/ui/mision.ts` | Misiones de laboratorio: preguntas tipo Saber 11 que se comprueban en la simulación (hoy solo Lotka); el laboratorio completo queda al final |
 | `content/guias/` | Guiones del recorrido guiado de cada laboratorio (formato en `content/README.md`) |
 | `src/math/`, `src/render/` | Cálculo (parser seguro, fracciones, RK4) y gráficas |
 | `functions/` | API: `entitlement`, `progress`, `pay/{checkout,status,webhook}` |

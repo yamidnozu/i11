@@ -91,6 +91,23 @@ Cualquier hoja puede tener un paso `"k": "escena"` con los mismos `capas` y `mar
 ## Validar
 `npm run validar` revisa expresiones, tipos de capa, parámetros de retos y experimentos, y que cada laboratorio JSON iguale las medidas del que reemplaza (pruebas numéricas).
 
+## Misiones de laboratorio (`content/misiones/<id del laboratorio>.json`)
+
+Si un laboratorio tiene misiones, su página empieza por ellas. Cada misión es una **pregunta tipo Saber 11** (contexto, tabla o gráfica, opciones A–D, explicación y por qué falla cada distractor) que se responde en la misma vista de la práctica. Después, «Compruébalo en el laboratorio» muestra la escena animada. Al final: aciertos, `cierre` y «Practicar más preguntas del tema» (`#/unidad/<unidad>/practica`). Las gráficas, fórmulas y todos los controles quedan en «Laboratorio completo». Hoy solo `bio.lotka` tiene misiones.
+
+| Campo | Qué es |
+|---|---|
+| `codigo` | Tres letras para los id de sus preguntas (`lot-001`…). No las puede usar el banco |
+| `titulo`, `intro`, `unidad`, `cierre` | Título y presentación de la página, tema al que lleva la práctica final y mensaje de cierre |
+| `escena` | Cómo se dibuja. Tipo `poblaciones`: cada `actor` (`serie` de la simulación, `nombre`, `emoji`, `color`) se dibuja uno por uno; `tiempo` es la unidad que se lee («meses») |
+| `base` | Parámetros comunes a todas las misiones |
+| `misiones[]` | `id`, `competencia`, `nivel` (1–4), `contexto`, `pregunta`, 4 `opciones`, `correcta`, `explicacion`, `distractores` (4, `""` en la correcta), `params`, `duracion` (tiempo de simulación al comprobar) y `comprobar` (qué mirar) |
+| `figura` | Opcional, calculada con la simulación: `{ "tipo": "tabla" \| "grafica", "hasta", "cada", "cols", "titulo", "pie" }`. La gráfica sale en blanco y negro, línea continua y punteada, como en el cuadernillo |
+| `resultado` | Lo que la simulación debe mostrar para que la correcta sea cierta: `{ "serie", "es": "sube" \| "baja" \| "igual" \| "oscila", "tol" }` o `{ "pico": [serieA, serieB] }` (A llega a su máximo antes que B) |
+| `porOpcion` + `meta` | Si cada opción es un valor de un control (`{ "param", "valores" }`): al comprobar hay un botón «Probar A…D» por opción, y solo la correcta cumple `meta` |
+
+`npm run validar` corre cada misión y falla si la pregunta no es válida como las del banco, si falta el porqué de un distractor, si la simulación no muestra lo que dice la correcta o si con `porOpcion` cumple otra opción. El avance se guarda en `saber11.mision.<id>`.
+
 ## Guiones de laboratorio (`content/guias/<id del laboratorio>.json`)
 
 Convierten un laboratorio en un recorrido guiado, paso a paso. Sin guion, el recorrido usa los experimentos del laboratorio.
