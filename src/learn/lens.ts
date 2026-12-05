@@ -3,12 +3,19 @@ import type { Extra } from '../core/types';
 import { thinLens, type LensState } from '../sims/lens';
 import { n, near } from './util';
 
+/** Cómo sale la imagen, en palabras de estudiante. */
+function comoSale(s: LensState): string {
+  if (!Number.isFinite(s.d_i) || !Number.isFinite(s.M)) return 'No se forma imagen';
+  const a = Math.abs(s.M), tam = a > 1.005 ? 'más grande' : a < 0.995 ? 'más pequeña' : 'del mismo tamaño';
+  return s.M < 0 ? `Imagen de cabeza y ${tam}` : `Imagen derecha y ${tam} (se ve a través de la lente)`;
+}
+
 export const lensExtra: Extra<LensState> = {
   size: { width: 800, height: 380 },
   readouts: ['d_i', 'M', 'h_i'],
   paramHints: {
-    f: 'La distancia focal manda: positiva = lente convergente (lupa), negativa = divergente.',
-    d_o: 'Qué tan lejos de la lente pones el objeto. Prueba pasar por F y por 2F.',
+    f: 'Positivo: lente que junta la luz (como una lupa). Negativo: lente que la abre. El número es la distancia al foco.',
+    d_o: 'Qué tan lejos de la lente pones el objeto. Prueba pasar por F (el foco) y por 2F (el doble).',
     h_o: 'Tamaño del objeto. No cambia el tipo de imagen, solo la escala.',
   },
   learn: {
@@ -39,32 +46,32 @@ export const lensExtra: Extra<LensState> = {
     saber11: 'Memoriza las zonas: más allá de $2F$ → imagen real, invertida y reducida (cámara). Entre $F$ y $2F$ → real, invertida y mayor (proyector). Dentro de $F$ → virtual, derecha y mayor (lupa). Si el signo de $d_i$ es negativo, es virtual.',
   },
   presets: [
-    { id: 'camara', label: 'Cámara', desc: 'Con el objeto lejos ($d_o=25$ cm, $f=5$ cm) la imagen sale real, invertida y pequeña, justo lo que graba un sensor.', params: { f: 5, d_o: 25, h_o: 4 } },
-    { id: 'proyector', label: 'Proyector', desc: 'Con $f=10$ y $d_o=15$ la imagen queda a 30 cm, invertida y del doble: sirve para proyectar sobre una pantalla.', params: { f: 10, d_o: 15, h_o: 4 } },
-    { id: 'lupa', label: 'Lupa', desc: 'Objeto dentro del foco ($d_o=6$ cm, $f=10$): imagen virtual, derecha y 2,5 veces mayor.', params: { f: 10, d_o: 6, h_o: 4 } },
-    { id: 'foco', label: 'Justo en el foco', desc: 'Con $d_o=f$ los rayos salen paralelos. No se forma imagen en ninguna parte.', params: { f: 10, d_o: 10, h_o: 4 } },
-    { id: 'divergente', label: 'Lente divergente', desc: 'Con $f=-10$ la imagen es siempre virtual, derecha y más pequeña que el objeto.', params: { f: -10, d_o: 15, h_o: 4 } },
+    { id: 'camara', label: 'Cámara', desc: 'Con el objeto lejos (25 cm) y el foco a 5 cm, la imagen sale de cabeza y pequeña: lo que graba el sensor de una cámara.', params: { f: 5, d_o: 25, h_o: 4 } },
+    { id: 'proyector', label: 'Proyector', desc: 'Foco a 10 cm y objeto a 15 cm: la imagen sale a 30 cm, de cabeza y del doble de tamaño. Así funciona un proyector.', params: { f: 10, d_o: 15, h_o: 4 } },
+    { id: 'lupa', label: 'Lupa', desc: 'Objeto a 6 cm, más cerca que el foco (10 cm): la imagen sale derecha y 2,5 veces más grande.', params: { f: 10, d_o: 6, h_o: 4 } },
+    { id: 'foco', label: 'Justo en el foco', desc: 'Con el objeto justo en el foco, los rayos salen paralelos y no se forma imagen.', params: { f: 10, d_o: 10, h_o: 4 } },
+    { id: 'divergente', label: 'Lente divergente', desc: 'Con foco −10 (lente que abre la luz), la imagen siempre sale derecha y más pequeña.', params: { f: -10, d_o: 15, h_o: 4 } },
   ],
   experiments: [
     { id: 'acerca', titulo: 'Acercar el objeto', setup: { f: 10, d_o: 25, h_o: 4 }, cambio: { d_o: 15 },
-      pregunta: 'Con $f=10$ cm, acercas el objeto de $25$ a $15$ cm. La imagen real...',
+      pregunta: 'Con el foco a 10 cm, acercas el objeto de 25 a 15 cm de la lente. La imagen...',
       opciones: ['Crece y se aleja de la lente', 'Se encoge y se acerca', 'Queda igual'], correcta: 0,
-      explicacion: 'Pasa de $d_i=16{,}7$ cm ($M=-0{,}67$) a $d_i=30$ cm ($M=-2$). Al acercar el objeto hacia $F$, la imagen real se va lejos y se agranda.',
+      explicacion: 'Crece y se aleja: pasa de 16,7 cm a 30 cm de la lente, y de dos tercios del tamaño al doble. Entre más se acerca el objeto al foco, más grande y lejana sale la imagen.',
       check: (b, a) => Math.abs(a.M) > Math.abs(b.M) && a.d_i > b.d_i && near(a.d_i, 30, 0.01) },
     { id: 'dentro', titulo: 'Cruzar el foco', setup: { f: 10, d_o: 15, h_o: 4 }, cambio: { d_o: 6 },
-      pregunta: 'Mueves el objeto de $15$ cm a $6$ cm ($f=10$). La imagen pasa de real e invertida a...',
-      opciones: ['Real e invertida, aún mayor', 'Virtual, derecha y aumentada', 'Desaparece'], correcta: 1,
-      explicacion: 'Al entrar dentro de $F$ los rayos ya no llegan a cruzarse: $d_i=-15$ cm (virtual) y $M=+2{,}5$.',
+      pregunta: 'Mueves el objeto de 15 cm a 6 cm, más cerca que el foco (10 cm). La imagen, que estaba de cabeza, pasa a ser...',
+      opciones: ['De cabeza y aún más grande', 'Derecha y más grande, como con una lupa', 'Desaparece'], correcta: 1,
+      explicacion: 'Derecha y 2,5 veces más grande. Tan cerca, los rayos ya no se cruzan del otro lado: la imagen solo se ve mirando a través de la lente (imagen virtual), como con una lupa.',
       check: (b, a) => b.d_i > 0 && a.d_i < 0 && a.M > 0 && near(a.M, 2.5, 0.01) },
     { id: 'dos-f', titulo: 'Justo a 2F', setup: { f: 10, d_o: 30, h_o: 4 }, cambio: { d_o: 20 },
-      pregunta: 'Pones el objeto exactamente a $2F$ ($20$ cm, con $f=10$). El tamaño de la imagen es...',
+      pregunta: 'Pones el objeto a 20 cm, justo el doble del foco (2F). El tamaño de la imagen es...',
       opciones: ['Mayor que el objeto', 'Igual al objeto', 'Menor que el objeto'], correcta: 1,
-      explicacion: '$d_i=20$ cm y $M=-1$: imagen real, invertida y del mismo tamaño. Es el punto de cambio entre «reducida» y «aumentada».',
+      explicacion: 'Igual al objeto, pero de cabeza, también a 20 cm. Es el punto donde la imagen pasa de ser más pequeña a ser más grande.',
       check: (b, a) => near(a.M, -1, 1e-9) && near(a.d_i, 20, 1e-9) },
     { id: 'diverge', titulo: 'Lente divergente', setup: { f: -10, d_o: 30, h_o: 4 }, cambio: { d_o: 10 },
-      pregunta: 'Con una lente divergente, acercas el objeto de $30$ a $10$ cm. La imagen...',
-      opciones: ['Se vuelve real', 'Sigue siendo virtual, derecha y reducida', 'Se hace infinita'], correcta: 1,
-      explicacion: 'Sigue virtual: $d_i$ pasa de $-7{,}5$ a $-5$ cm y $M$ de $0{,}25$ a $0{,}5$. Una divergente nunca da imagen real con un objeto real.',
+      pregunta: 'Con una lente que abre la luz (divergente), acercas el objeto de 30 a 10 cm. La imagen...',
+      opciones: ['Ya se puede proyectar en una pantalla', 'Sigue derecha y más pequeña', 'Se hace infinita'], correcta: 1,
+      explicacion: 'Sigue derecha y más pequeña (pasa de un cuarto a la mitad del tamaño). Una lente que abre la luz nunca forma una imagen que se pueda proyectar en una pantalla.',
       check: (b, a) => a.d_i < 0 && b.d_i < 0 && a.M > 0 && a.M < 1 && b.M < 1 },
   ],
   solution: (p) => {
@@ -91,12 +98,12 @@ export const lensExtra: Extra<LensState> = {
   },
   insight: (p) => {
     const s = thinLens(+p.f, +p.d_o, +p.h_o), f = Math.abs(s.f);
-    if (!Number.isFinite(s.d_i)) return 'Objeto en el foco: los rayos salen paralelos, no hay imagen.';
-    if (s.f < 0) return 'Lente divergente: la imagen es virtual, derecha y reducida sin importar dónde pongas el objeto.';
-    if (s.d_o > 2 * f) return 'Objeto más allá de $2F$: imagen real, invertida y reducida (como en una cámara).';
-    if (near(s.d_o, 2 * f, 0.05)) return 'Objeto en $2F$: la imagen es real, invertida y del mismo tamaño.';
-    if (s.d_o > f) return 'Objeto entre $F$ y $2F$: imagen real, invertida y mayor (como en un proyector).';
-    return 'Objeto dentro de $F$: imagen virtual, derecha y mayor (como en una lupa).';
+    if (!Number.isFinite(s.d_i)) return 'El objeto está justo en el foco: los rayos salen paralelos y no se forma imagen.';
+    if (s.f < 0) return 'Lente que abre la luz: la imagen sale derecha y más pequeña, pongas donde pongas el objeto. Solo se ve mirando a través de la lente.';
+    if (s.d_o > 2 * f) return 'Objeto más lejos que 2F: la imagen sale de cabeza y más pequeña, como en una cámara.';
+    if (near(s.d_o, 2 * f, 0.05)) return 'Objeto justo en 2F: la imagen sale de cabeza y del mismo tamaño.';
+    if (s.d_o > f) return 'Objeto entre F y 2F: la imagen sale de cabeza y más grande, como en un proyector.';
+    return 'Objeto más cerca que el foco: la imagen sale derecha y más grande, como con una lupa. Solo se ve mirando a través de la lente.';
   },
   view({ ctx, w, h, state: s }) {
     gridFill(ctx, w, h, 20);
@@ -133,7 +140,7 @@ export const lensExtra: Extra<LensState> = {
       const ty = cy + sgn * hp, ds = (f > 0 ? -sgn : sgn) * 12;
       ctx.beginPath(); ctx.moveTo(cx - 9, ty + ds); ctx.lineTo(cx, ty); ctx.lineTo(cx + 9, ty + ds); ctx.stroke();
     }
-    mono(ctx, f > 0 ? 'convergente' : 'divergente', cx, cy - hp - 10, 'center', 12, COLORS[0]);
+    mono(ctx, f > 0 ? 'lente que junta la luz' : 'lente que abre la luz', cx, cy - hp - 10, 'center', 12, COLORS[0]);
     // focos
     for (const sgn of [-1, 1]) for (const k of [1, 2]) {
       const x = sgn * k * af; if (Math.abs(x) > xr) continue;
@@ -150,12 +157,12 @@ export const lensExtra: Extra<LensState> = {
       hand(ctx, virt ? 'imagen virtual' : 'imagen real', X(s.d_i), s.h_i > 0 ? Y(s.h_i) - 10 : Y(s.h_i) + 22, 'center', 18, PEN);
     }
     // cotas
-    dim(ctx, X(-s.d_o), cy, X(0), cy, `dₒ = ${n(s.d_o, 1)} cm`, { off: 64, color: COLORS[0] });
-    if (Number.isFinite(s.d_i) && Math.abs(s.d_i) < xr) dim(ctx, X(0), cy, X(s.d_i), cy, `dᵢ = ${n(s.d_i, 1)} cm`, { off: 92, color: PEN });
+    dim(ctx, X(-s.d_o), cy, X(0), cy, `objeto a ${n(s.d_o, 1)} cm`, { off: 64, color: COLORS[0] });
+    if (Number.isFinite(s.d_i) && Math.abs(s.d_i) < xr) dim(ctx, X(0), cy, X(s.d_i), cy, `imagen a ${n(s.d_i, 1)} cm`, { off: 92, color: PEN });
     // leyenda
-    const leg: [string, string][] = [[COLORS[2], '① paralelo al eje → pasa por F'], [COLORS[3], '② por el centro → no se desvía'], [COLORS[4], '③ por F → sale paralelo']];
+    const leg: [string, string][] = [[COLORS[2], '① entra derecho → sale por el foco F'], [COLORS[3], '② pasa por el centro → sigue derecho'], [COLORS[4], '③ pasa por el foco → sale derecho']];
     leg.forEach(([c, t], i) => { ctx.strokeStyle = c; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(18, 22 + i * 18); ctx.lineTo(42, 22 + i * 18); ctx.stroke(); label(ctx, t, 50, 26 + i * 18, 'left', 11.5, INK); });
-    mono(ctx, `f = ${n(f, 0)} cm   M = ${Number.isFinite(s.M) ? n(s.M, 2) : '—'}`, w - 16, 26, 'right', 13, INK);
-    label(ctx, s.tipo, w - 16, h - 14, 'right', 13, PEN);
+    mono(ctx, `foco a ${n(Math.abs(f), 0)} cm   ·   tamaño ×${Number.isFinite(s.M) ? n(Math.abs(s.M), 2) : '—'}${Number.isFinite(s.M) && s.M < 0 ? ' (de cabeza)' : ''}`, w - 16, 26, 'right', 13, INK);
+    label(ctx, comoSale(s), w - 16, h - 14, 'right', 13, PEN);
   },
 };

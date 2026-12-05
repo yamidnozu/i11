@@ -1,0 +1,21 @@
+{
+  "sim": "fis.lentes",
+  "escena": "A la izquierda está el objeto (la flecha) y en el centro, la lente. Los tres rayos salen de la punta del objeto y, donde se cruzan, se forma la imagen. Los puntos F y 2F marcan el foco de la lente y el doble de esa distancia.",
+  "medidas": {
+    "d_i": {
+      "nombre": "Dónde se forma la imagen",
+      "unidad": "cm",
+      "ayuda": "Distancia desde la lente. Si es negativa, la imagen queda del mismo lado que el objeto (imagen virtual)"
+    },
+    "M": {
+      "nombre": "Cuántas veces cambia de tamaño",
+      "ayuda": "2 = el doble de grande; 0,5 = la mitad. Si es negativo, la imagen sale de cabeza"
+    },
+    "h_i": {"nombre": "Tamaño de la imagen", "unidad": "cm", "ayuda": "Si es negativo, la imagen está invertida"}
+  },
+  "controles": {
+    "f": {"nombre": "Foco de la lente"},
+    "d_o": {"nombre": "Qué tan lejos está el objeto"},
+    "h_o": {"nombre": "Tamaño del objeto", "ayuda": "Qué tan alta es la flecha que miras."}
+  }
+}

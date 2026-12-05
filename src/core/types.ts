@@ -36,6 +36,18 @@ export interface GuiaPaso {
   pista?: string;
   explicacion: string;
 }
+/**
+ * Capa en lenguaje sencillo para estudiantes: qué se ve en la escena, cómo se llaman las medidas y cómo leer cada gráfica.
+ * Se escribe en `content/guias/<id>.json`; lo que falte se deduce de la configuración del laboratorio.
+ */
+export interface Lectura {
+  escena?: string;
+  medidas?: Record<string, { nombre: string; unidad?: string; ayuda?: string }>;
+  variables?: Record<string, string>;
+  lecturas?: Record<string, { titulo?: string; lectura?: string }>;
+  /** Nombre y ayuda de cada control en palabras de estudiante. */
+  controles?: Record<string, { nombre?: string; ayuda?: string }>;
+}
 export interface Challenge { id: string; prompt: string; fixed?: Params; checks: GoalCheck[]; hint?: string }
 
 /** Contrato de lógica: funciones puras, sin DOM, testeables. */
@@ -123,5 +135,5 @@ export interface SimConfig<S = any> {
   readouts?: string[];
   ambient?: boolean;
   /** Modo guiado: pregunta de exploración, controles clave (por defecto, los dos primeros deslizadores) y si las gráficas son centrales. */
-  guia?: { pregunta?: string; claves?: string[]; graficas?: boolean; pasos?: GuiaPaso[] };
+  guia?: { pregunta?: string; claves?: string[]; graficas?: boolean; pasos?: GuiaPaso[] } & Lectura;
 }

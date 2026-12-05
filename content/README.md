@@ -117,6 +117,7 @@ Convierten un laboratorio en un recorrido guiado, paso a paso. Sin guion, el rec
 }
 ```
 
+- **Lenguaje sencillo** (opcional, aunque no haya `pasos`): `escena` (texto «Qué estás viendo»), `medidas` (`{ "alcance": { "nombre": "Qué tan lejos cae", "unidad": "m", "ayuda": "…" } }`, que también decide qué medidas se muestran y en qué orden), `variables` (nombres de los ejes y columnas, por ejemplo `{ "t": "Tiempo (s)" }`) y `lecturas` (por id de gráfica: `titulo` y `lectura`, que se muestra como «Cómo leerla»).
 - **Orden de cada paso:** predicción (opcional) → `cambio` aplicado al escenario (opcional) → meta (opcional) → explicación.
 - **Valores:** `setup`, `cambio` y `solucion` usan las claves de los controles del laboratorio (`params`).
 - **Meta:** `checks.measure` usa las medidas del laboratorio (`measureLabels`). La meta se comprueba sola cuando termina la simulación. Si el estudiante pulsa «Ver cómo se logra», se aplica `solucion`.

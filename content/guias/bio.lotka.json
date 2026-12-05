@@ -1,0 +1,45 @@
+{
+  "sim": "bio.lotka",
+  "escena": "A la izquierda, cada punto es un momento: qué tantas presas hay (hacia la derecha) y qué tantos depredadores (hacia arriba). El punto da vueltas porque las dos poblaciones suben y bajan por turnos. A la derecha ves las dos poblaciones a lo largo del tiempo.",
+  "medidas": {
+    "amplitud_presas": {
+      "nombre": "Cuánto suben y bajan las presas",
+      "unidad": "animales",
+      "ayuda": "Diferencia entre la mayor y la menor cantidad"
+    },
+    "eq_presas": {
+      "nombre": "Presas en equilibrio",
+      "unidad": "animales",
+      "ayuda": "Con esta cantidad las presas ni suben ni bajan"
+    },
+    "eq_depredadores": {"nombre": "Depredadores en equilibrio", "unidad": "animales"}
+  },
+  "variables": {"t": "Tiempo", "presas": "Presas", "depredadores": "Depredadores"},
+  "lecturas": {
+    "xt": {
+      "titulo": "Presas a lo largo del tiempo",
+      "lectura": "sube cuando hay pocos depredadores y baja cuando hay muchos."
+    },
+    "yt": {
+      "titulo": "Depredadores a lo largo del tiempo",
+      "lectura": "sube un poco después que las presas: primero hay comida y luego crecen los depredadores."
+    }
+  },
+  "controles": {
+    "alpha": {"nombre": "Qué tan rápido nacen las presas", "ayuda": "Los conejos que nacen si nadie se los come."},
+    "beta": {
+      "nombre": "Qué tan fácil cazan los depredadores",
+      "ayuda": "Entre más alto, más presas se comen en cada encuentro."
+    },
+    "delta": {
+      "nombre": "Cuánto les rinde la comida",
+      "ayuda": "Cuántos depredadores nuevos salen de cada presa que se comen."
+    },
+    "gamma": {
+      "nombre": "Qué tan rápido mueren los depredadores",
+      "ayuda": "Los zorros que mueren si no tienen qué comer."
+    },
+    "x0": {"nombre": "Presas al empezar"},
+    "y0": {"nombre": "Depredadores al empezar"}
+  }
+}

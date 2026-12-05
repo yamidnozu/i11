@@ -1,0 +1,22 @@
+{
+  "sim": "mat.probabilidad",
+  "escena": "Cada barra muestra qué parte de los lanzamientos cayó en cada resultado. La línea punteada es lo que dice la teoría. Con pocos lanzamientos las barras quedan disparejas; con muchos, se acercan a la línea.",
+  "medidas": {
+    "lanzamientos": {"nombre": "Lanzamientos hechos"},
+    "desviacion_max": {
+      "nombre": "Qué tan lejos está de la teoría",
+      "ayuda": "La barra más alejada de la línea punteada. Con más lanzamientos, se hace más pequeño"
+    }
+  },
+  "variables": {"n": "Lanzamientos", "desviacion": "Distancia a la teoría"},
+  "lecturas": {
+    "dev": {
+      "titulo": "Qué tan lejos de la teoría, según los lanzamientos",
+      "lectura": "al principio salta mucho; a medida que lanzas más, baja y se acerca a cero. Es la ley de los grandes números."
+    }
+  },
+  "controles": {
+    "modo": {"nombre": "Qué lanzas", "ayuda": "Un dado, o dos dados sumando sus caras."},
+    "N": {"nombre": "Cuántas veces lanzas"}
+  }
+}

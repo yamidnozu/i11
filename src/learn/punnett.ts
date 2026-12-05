@@ -12,8 +12,8 @@ export const punnettExtra: Extra<PState> = {
   size: { width: 760, height: 440 },
   readouts: ['p_todo_dominante', 'p_todo_recesivo', 'celdas'],
   paramHints: {
-    p1: 'Genotipo del padre. Una letra mayúscula es el alelo dominante y la minúscula el recesivo (Aa, AA, aa). Con dos genes: AaBb.',
-    p2: 'Genotipo de la madre, con el mismo formato.',
+    p1: 'Las dos copias del gen que tiene el papá. Mayúscula = la versión que se nota (dominante); minúscula = la que se esconde (recesiva). Ejemplos: Aa, AA, aa. Con dos rasgos: AaBb.',
+    p2: 'Las copias que tiene la mamá, escritas igual que las del papá.',
   },
   learn: {
     resumen: 'Cada padre entrega un alelo por gen. El cuadro de Punnett muestra todas las combinaciones posibles y con qué probabilidad aparece cada una.',
@@ -44,32 +44,32 @@ export const punnettExtra: Extra<PState> = {
     saber11: 'Escribe los gametos antes de hacer el cuadro. Distingue **genotipo** (letras: AA, Aa) de **fenotipo** (lo que se observa). Para probabilidades usa fracciones simples; si te piden dos hijos sucesivos, multiplica las probabilidades.',
   },
   presets: [
-    { id: 'mendel', label: 'Mendel: Aa × Aa', desc: 'Dos heterocigotos. Genotipos 1:2:1 y fenotipos 3 dominantes por 1 recesivo.', params: { p1: 'Aa', p2: 'Aa' } },
-    { id: 'prueba', label: 'Cruce de prueba: Aa × aa', desc: 'Mitad dominantes, mitad recesivos. Se usa para descubrir si un individuo es heterocigoto.', params: { p1: 'Aa', p2: 'aa' } },
-    { id: 'homo', label: 'Homocigotos: AA × aa', desc: 'Todos los hijos son $Aa$ y se ven dominantes.', params: { p1: 'AA', p2: 'aa' } },
-    { id: 'di', label: 'Dihíbrido: AaBb × AaBb', desc: '16 casillas y cuatro fenotipos en proporción 9:3:3:1.', params: { p1: 'AaBb', p2: 'AaBb' } },
-    { id: 'dom', label: 'Uno puro dominante: AA × Aa', desc: 'Todos los hijos se ven dominantes, aunque la mitad son heterocigotos.', params: { p1: 'AA', p2: 'Aa' } },
+    { id: 'mendel', label: 'Mendel: Aa × Aa', desc: 'Papá y mamá Aa (una copia de cada tipo). De cada 4 hijos, 3 muestran el rasgo dominante y 1 el recesivo.', params: { p1: 'Aa', p2: 'Aa' } },
+    { id: 'prueba', label: 'Cruce de prueba: Aa × aa', desc: 'La mitad muestra el rasgo dominante y la otra mitad el recesivo. Sirve para averiguar si alguien es Aa o AA.', params: { p1: 'Aa', p2: 'aa' } },
+    { id: 'homo', label: 'Homocigotos: AA × aa', desc: 'Todos los hijos son Aa y muestran el rasgo dominante.', params: { p1: 'AA', p2: 'aa' } },
+    { id: 'di', label: 'Dihíbrido: AaBb × AaBb', desc: 'Dos rasgos a la vez: 16 casillas y cuatro aspectos posibles, en proporción 9 : 3 : 3 : 1.', params: { p1: 'AaBb', p2: 'AaBb' } },
+    { id: 'dom', label: 'Uno puro dominante: AA × Aa', desc: 'Todos los hijos muestran el rasgo dominante, aunque la mitad esconde una copia recesiva.', params: { p1: 'AA', p2: 'Aa' } },
   ],
   experiments: [
     { id: 'prueba', titulo: 'Cruce de prueba', setup: { p1: 'Aa', p2: 'Aa' }, cambio: { p2: 'aa' },
-      pregunta: 'Cambias la madre de $Aa$ a $aa$ (padre $Aa$). ¿Qué fracción de la descendencia es recesiva?',
+      pregunta: 'La mamá pasa de Aa a aa (el papá sigue Aa). ¿Qué parte de los hijos muestra el rasgo recesivo?',
       opciones: ['1/4', '1/2', '3/4'], correcta: 1,
-      explicacion: 'Gametos del padre $A,a$ y de la madre $a,a$: dos casillas $Aa$ y dos $aa$. Recesivos: 2/4 = 1/2.',
+      explicacion: 'La mitad. El papá puede dar A o a; la mamá solo puede dar a. Salen dos casillas Aa y dos aa: 2 de cada 4 hijos.',
       check: (b, a) => b.p_todo_recesivo === 0.25 && a.p_todo_recesivo === 0.5 },
     { id: 'homo', titulo: 'Padres puros', setup: { p1: 'AA', p2: 'aa' }, cambio: { p2: 'aa' },
-      pregunta: 'Cruzas $AA\\times aa$. ¿Qué fenotipo tienen todos los hijos?',
+      pregunta: 'Cruzas un papá AA con una mamá aa. ¿Qué rasgo muestran todos los hijos?',
       opciones: ['Dominante', 'Recesivo', 'Mitad y mitad'], correcta: 0,
-      explicacion: 'Todos son $Aa$ y el alelo dominante se expresa: fenotipo dominante en el 100 %.',
+      explicacion: 'El dominante, todos. Cada hijo recibe una A del papá y una a de la mamá: son Aa, y la A es la que se nota.',
       check: (_b, a) => a.p_todo_dominante === 1 && a.p_todo_recesivo === 0 },
     { id: 'mendel', titulo: 'La razón 3:1', setup: { p1: 'AA', p2: 'Aa' }, cambio: { p1: 'Aa' },
-      pregunta: 'Pasas de $AA\\times Aa$ a $Aa\\times Aa$. La fracción de hijos con fenotipo dominante baja a...',
+      pregunta: 'Pasas de un cruce AA × Aa a uno Aa × Aa. La parte de hijos que muestra el rasgo dominante baja a...',
       opciones: ['1/2', '3/4', '1/4'], correcta: 1,
-      explicacion: 'Con $Aa\\times Aa$ solo el $aa$ (1 de 4) es recesivo, así que el 3/4 es dominante.',
+      explicacion: 'Tres de cada cuatro. Solo la casilla aa (1 de 4) muestra el rasgo recesivo; las otras tres tienen al menos una A.',
       check: (b, a) => b.p_todo_dominante === 1 && a.p_todo_dominante === 0.75 },
     { id: 'di', titulo: 'Dos genes a la vez', setup: { p1: 'Aa', p2: 'Aa' }, cambio: { p1: 'AaBb', p2: 'AaBb' },
-      pregunta: 'En $AaBb\\times AaBb$, ¿qué fracción de los hijos es recesiva en los dos genes ($aabb$)?',
+      pregunta: 'Con dos rasgos a la vez (AaBb × AaBb), ¿qué parte de los hijos muestra los dos rasgos recesivos (aabb)?',
       opciones: ['1/4', '1/8', '1/16'], correcta: 2,
-      explicacion: 'Son independientes: $\\frac14\\cdot\\frac14=\\frac1{16}$. El cuadro tiene 16 casillas y solo una es $aabb$.',
+      explicacion: 'Uno de cada 16. Cada rasgo recesivo sale 1 de cada 4 veces, y los dos a la vez: 1/4 × 1/4 = 1/16. En el cuadro hay 16 casillas y solo una es aabb.',
       check: (b, a) => a.celdas === 16 && a.p_todo_recesivo === 1 / 16 && b.celdas === 4 },
   ],
   solution: (p) => {
@@ -85,14 +85,14 @@ export const punnettExtra: Extra<PState> = {
       ];
     } catch (e) { return [{ t: 'Revisa los genotipos', tex: `\\text{${(e as Error).message.replace(/[{}\\]/g, '')}}` }]; }
   },
-  insight: (_p, m) => (m.celdas ? `Hay ${num(m.celdas, 0)} casillas. Fenotipo dominante en todos los genes: ${frac(Math.round(m.p_todo_dominante * m.celdas), m.celdas)}; recesivo en todos: ${frac(Math.round(m.p_todo_recesivo * m.celdas), m.celdas)}.` : 'Escribe genotipos como Aa o AaBb.'),
+  insight: (_p, m) => (m.celdas ? `Hay ${num(m.celdas, 0)} hijos posibles. Muestran el rasgo dominante: ${frac(Math.round(m.p_todo_dominante * m.celdas), m.celdas)}. Muestran el recesivo: ${frac(Math.round(m.p_todo_recesivo * m.celdas), m.celdas)}.` : 'Escribe genotipos como Aa o AaBb.'),
   view({ ctx, w, h, state: s }) {
     gridFill(ctx, w, h, 20);
     if (s.error) { label(ctx, s.error, 20, 44, 'left', 15, COLORS[4]); return; }
     const k = s.g1.length, cell = Math.min(82, (h - 150) / k, 320 / k), ox = 130, oy = 120;
     const keys = Object.keys(s.phenotypes), col = (g: string) => COLORS[keys.indexOf(s.pheno(g)) % COLORS.length];
-    hand(ctx, 'gametos del padre', ox + (k * cell) / 2, oy - 52, 'center', 20, MUT);
-    hand(ctx, 'gametos', 16, oy + (k * cell) / 2 - 6, 'left', 18, MUT); hand(ctx, 'de la madre', 16, oy + (k * cell) / 2 + 14, 'left', 18, MUT);
+    hand(ctx, 'lo que puede dar el papá', ox + (k * cell) / 2, oy - 52, 'center', 20, MUT);
+    hand(ctx, 'lo que puede', 16, oy + (k * cell) / 2 - 6, 'left', 18, MUT); hand(ctx, 'dar la mamá', 16, oy + (k * cell) / 2 + 14, 'left', 18, MUT);
     s.g1.forEach((g, i) => { const x = ox + i * cell + cell / 2; ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, oy - 22, 13 + (g.length > 2 ? 8 : 0), 0, 7); ctx.stroke(); mono(ctx, g, x, oy - 18, 'center', 13, INK); });
     s.g2.forEach((g, j) => { const y = oy + j * cell + cell / 2; ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(ox - 24, y, 13 + (g.length > 2 ? 8 : 0), 0, 7); ctx.stroke(); mono(ctx, g, ox - 24, y + 4, 'center', 13, INK); });
     s.cells.forEach((row, j) => row.forEach((g, i) => {
@@ -102,11 +102,11 @@ export const punnettExtra: Extra<PState> = {
       mono(ctx, g, x + cell / 2, y + cell / 2 + 5, 'center', k > 2 ? 12 : 17, INK);
     }));
     const px = Math.max(ox + k * cell + 40, 470);
-    label(ctx, 'Genotipos', px, 94, 'left', 13, MUT);
+    label(ctx, 'Genes del hijo (genotipo)', px, 94, 'left', 13, MUT);
     Object.entries(s.genotypes).slice(0, 9).forEach(([g, c], i) => { const y = 114 + i * 20; mono(ctx, g, px, y, 'left', 12, INK); ctx.fillStyle = 'rgba(92,225,255,.5)'; ctx.fillRect(px + 70, y - 11, (c / s.total) * 150, 12); mono(ctx, `${c}/${s.total}`, px + 76 + (c / s.total) * 150, y, 'left', 11, MUT); });
     const y2 = 114 + Math.min(9, Object.keys(s.genotypes).length) * 20 + 22;
-    label(ctx, 'Fenotipos', px, y2, 'left', 13, MUT);
+    label(ctx, 'Cómo se ve (fenotipo)', px, y2, 'left', 13, MUT);
     keys.forEach((f, i) => { const y = y2 + 22 + i * 20; ctx.fillStyle = COLORS[i % COLORS.length]; ctx.fillRect(px, y - 11, 12, 12); mono(ctx, `${f.replace(/_/g, '·')}  ${frac(s.phenotypes[f], s.total)}`, px + 20, y, 'left', 12, INK); });
-    hand(ctx, `razón ${ratio(Object.values(s.phenotypes))}`, w - 16, h - 14, 'right', 24, PEN);
+    hand(ctx, `proporción ${ratio(Object.values(s.phenotypes))}`, w - 16, h - 14, 'right', 24, PEN);
   },
 };

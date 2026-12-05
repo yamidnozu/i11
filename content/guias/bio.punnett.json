@@ -1,0 +1,19 @@
+{
+  "sim": "bio.punnett",
+  "escena": "Arriba van las copias del gen que puede dar el padre y a la izquierda las de la madre. Cada casilla es un posible hijo, con una copia de cada uno. A la derecha ves cuántas casillas hay de cada tipo.",
+  "medidas": {
+    "p_todo_dominante": {
+      "nombre": "Probabilidad de mostrar el rasgo dominante",
+      "ayuda": "0,75 = 3 de cada 4 hijos. Si hay varios genes, en todos a la vez"
+    },
+    "p_todo_recesivo": {
+      "nombre": "Probabilidad de mostrar el rasgo recesivo",
+      "ayuda": "Solo pasa si hereda las dos copias recesivas"
+    },
+    "celdas": {"nombre": "Casillas del cuadro", "ayuda": "Todas las combinaciones posibles"}
+  },
+  "controles": {
+    "p1": {"nombre": "Genes del papá"},
+    "p2": {"nombre": "Genes de la mamá"}
+  }
+}

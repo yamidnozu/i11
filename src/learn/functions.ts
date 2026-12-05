@@ -11,8 +11,8 @@ export const functionsExtra: Extra<FState> = {
   readouts: ['intercepto_y', 'num_raices', 'vertice_x'],
   paramHints: {
     family: 'Elige la familia de funciones. Cada una tiene su «forma» característica.',
-    a: 'En la lineal es la pendiente; en la cuadrática decide si abre arriba o abajo; en las otras estira la gráfica.',
-    b: 'En la lineal sube o baja la recta; en la cuadrática desplaza el vértice; en la exponencial y la onda cambia la rapidez.',
+    a: 'En la recta, qué tan inclinada está. En la parábola, si abre hacia arriba o hacia abajo. En las otras, estira la gráfica.',
+    b: 'En la recta, la sube o la baja. En la parábola, la mueve de lado. En la exponencial y la onda, cambia qué tan rápido crece u oscila.',
     c: 'Mueve toda la gráfica hacia arriba o hacia abajo.',
     custom: 'Si escribes algo aquí, reemplaza a la familia. Puedes usar x, a, b y c (por ejemplo: a*x^2 + c).',
   },
@@ -46,38 +46,38 @@ export const functionsExtra: Extra<FState> = {
     saber11: 'Si te dan una gráfica y piden la fórmula, usa los puntos que ves: el corte con $y$ te da $c$ (o $b$ en la recta) y las raíces te dan los factores. Revisa siempre el signo de $a$: abre hacia arriba o hacia abajo.',
   },
   presets: [
-    { id: 'recta', label: 'Una recta', desc: '$f(x)=2x-1$: pendiente 2 y corte con $y$ en $-1$. Raíz en $x=0{,}5$.', params: { family: 1, a: 2, b: -1, c: 0, ...P0 } },
-    { id: 'parabola', label: 'Parábola con dos raíces', desc: '$x^2-4x+3$ corta el eje en $x=1$ y $x=3$ y tiene vértice en $(2,-1)$.', params: { family: 2, a: 1, b: -4, c: 3, ...P0 } },
-    { id: 'abajo', label: 'Parábola hacia abajo', desc: 'Con $a=-1$ la parábola abre hacia abajo: el vértice es un máximo, en $(1,4)$.', params: { family: 2, a: -1, b: 2, c: 3, ...P0 } },
-    { id: 'sin', label: 'Parábola sin raíces', desc: '$x^2+2$ nunca toca el eje $x$ porque el mínimo está en $y=2$.', params: { family: 2, a: 1, b: 0, c: 2, ...P0 } },
-    { id: 'exp', label: 'Crecimiento exponencial', desc: '$e^{0{,}5x}$ crece cada vez más rápido y tiene el eje $x$ como asíntota.', params: { family: 3, a: 1, b: 0.5, c: 0, ...P0 } },
-    { id: 'onda', label: 'Una onda', desc: '$3\\sin(2x)$: amplitud 3 y periodo $\\pi\\approx3{,}14$.', params: { family: 4, a: 3, b: 2, c: 0, ...P0 } },
+    { id: 'recta', label: 'Una recta', desc: 'f(x) = 2x − 1: sube 2 por cada paso a la derecha, corta el eje vertical en −1 y el horizontal en 0,5.', params: { family: 1, a: 2, b: -1, c: 0, ...P0 } },
+    { id: 'parabola', label: 'Parábola con dos raíces', desc: 'x² − 4x + 3 corta el eje horizontal en 1 y en 3, y su punto más bajo está en (2, −1).', params: { family: 2, a: 1, b: -4, c: 3, ...P0 } },
+    { id: 'abajo', label: 'Parábola hacia abajo', desc: 'Con a = −1 la parábola abre hacia abajo: su punta es el punto más alto, en (1, 4).', params: { family: 2, a: -1, b: 2, c: 3, ...P0 } },
+    { id: 'sin', label: 'Parábola sin raíces', desc: 'x² + 2 nunca toca el eje horizontal porque su punto más bajo está en y = 2.', params: { family: 2, a: 1, b: 0, c: 2, ...P0 } },
+    { id: 'exp', label: 'Crecimiento exponencial', desc: 'Crece cada vez más rápido hacia la derecha y, hacia la izquierda, se pega al eje horizontal sin tocarlo.', params: { family: 3, a: 1, b: 0.5, c: 0, ...P0 } },
+    { id: 'onda', label: 'Una onda', desc: '3·sen(2x): sube y baja 3 desde el centro, y cada ola dura unos 3,14.', params: { family: 4, a: 3, b: 2, c: 0, ...P0 } },
   ],
   experiments: [
     { id: 'c-sube', titulo: 'Subir la parábola', setup: { family: 2, a: 1, b: -4, c: 3, ...P0 }, cambio: { c: 5 },
-      pregunta: 'En $x^2-4x+c$ subes $c$ de $3$ a $5$. La parábola ahora corta el eje $x$ en...',
+      pregunta: 'En la parábola x² − 4x + c subes c de 3 a 5 (toda la curva sube 2). Ahora corta el eje horizontal en...',
       opciones: ['Dos puntos', 'Un punto', 'Ningún punto'], correcta: 2,
-      explicacion: '$\\Delta=16-20=-4<0$. Al subir la parábola, su mínimo ($y=1$) queda por encima del eje.',
+      explicacion: 'Ningún punto. Al subir la parábola 2 unidades, su punto más bajo queda en y = 1, por encima del eje: ya no lo toca.',
       check: (b, a) => b.num_raices === 2 && a.num_raices === 0 },
     { id: 'b-vertice', titulo: 'Mover el vértice', setup: { family: 2, a: 1, b: -4, c: 3, ...P0 }, cambio: { b: -2 },
-      pregunta: 'Cambias $b$ de $-4$ a $-2$ (con $a=1$). El vértice pasa a estar en $x=$...',
+      pregunta: 'En x² + b·x + 3 cambias b de −4 a −2. La punta de la parábola (el vértice) pasa a estar en x = ...',
       opciones: ['2 (no cambia)', '1', '-1'], correcta: 1,
-      explicacion: '$x_v=-\\frac{b}{2a}=\\frac{2}{2}=1$. Cambiar $b$ desplaza el vértice hacia la derecha o la izquierda.',
+      explicacion: 'En x = 1. La punta está en x = −b ÷ (2·a) = 2 ÷ 2 = 1. Cambiar b mueve la parábola de lado.',
       check: (b, a) => near(b.vertice_x, 2, 1e-9) && near(a.vertice_x, 1, 1e-9) },
     { id: 'b-recta', titulo: 'El corte de la recta', setup: { family: 1, a: 2, b: -1, c: 0, ...P0 }, cambio: { b: 3 },
-      pregunta: 'En $y=2x+b$ cambias $b$ de $-1$ a $3$. ¿Qué cambia?',
-      opciones: ['La pendiente', 'El corte con el eje y: pasa de −1 a 3', 'Nada'], correcta: 1,
-      explicacion: '$b$ es $f(0)$: la recta sube paralela a sí misma. La pendiente $a=2$ no cambia.',
+      pregunta: 'En la recta y = 2x + b cambias b de −1 a 3. ¿Qué cambia?',
+      opciones: ['Lo inclinada que está', 'Dónde corta el eje vertical: pasa de −1 a 3', 'Nada'], correcta: 1,
+      explicacion: 'Cambia dónde corta el eje vertical. La recta sube completa sin inclinarse más: lo inclinada depende del 2, que no cambió.',
       check: (b, a) => near(b.intercepto_y, -1, 1e-9) && near(a.intercepto_y, 3, 1e-9) },
     { id: 'c-exp', titulo: 'Desplazar la exponencial', setup: { family: 3, a: 1, b: 1, c: 0, ...P0 }, cambio: { c: 2 },
-      pregunta: 'En $e^{x}+c$ cambias $c$ de $0$ a $2$. La gráfica...',
+      pregunta: 'En la curva exponencial eˣ + c cambias c de 0 a 2. La gráfica...',
       opciones: ['Se desplaza 2 hacia arriba (corta en y = 3)', 'Se estira al doble', 'Se desplaza 2 a la derecha'], correcta: 0,
-      explicacion: 'Sumar $c$ sube toda la curva. El corte con $y$ pasa de $e^0=1$ a $1+2=3$, y la asíntota deja de ser el eje $x$ y pasa a $y=2$.',
+      explicacion: 'Sube 2 completa. Ahora corta el eje vertical en 3 en vez de 1, y la línea a la que se acerca por la izquierda pasa de y = 0 a y = 2.',
       check: (b, a) => near(b.intercepto_y, 1, 1e-9) && near(a.intercepto_y, 3, 1e-9) },
-    { id: 'b-onda', titulo: 'Frecuencia de la onda', setup: { family: 4, a: 3, b: 1, c: 0, ...P0 }, cambio: { b: 2 },
-      pregunta: 'En $3\\sin(bx)$ duplicas $b$ de $1$ a $2$. La onda...',
+    { id: 'b-onda', titulo: 'Olas más seguidas', setup: { family: 4, a: 3, b: 1, c: 0, ...P0 }, cambio: { b: 2 },
+      pregunta: 'En la onda 3·sen(b·x) duplicas b de 1 a 2. La onda...',
       opciones: ['Se hace el doble de alta', 'Oscila el doble de rápido (más ciclos)', 'Se desplaza a la derecha'], correcta: 1,
-      explicacion: 'El periodo es $2\\pi/b$: se reduce a la mitad. Entre $-10$ y $10$ la onda corta el eje 13 veces en vez de 7.',
+      explicacion: 'Oscila el doble de rápido: cada ola dura la mitad. Entre −10 y 10 corta el eje 13 veces en vez de 7. Su altura (3) no cambia.',
       check: (b, a) => b.num_raices === 7 && a.num_raices === 13 },
   ],
   solution: (p, m) => {
@@ -126,11 +126,11 @@ export const functionsExtra: Extra<FState> = {
   },
   insight: (p, m) => {
     const fam = +p.family, a = +p.a, b = +p.b, c = +p.c;
-    if (String(p.custom ?? '').trim()) return `Tu función corta el eje $x$ en ${n(m.num_raices, 0)} punto(s) dentro de $[-10,10]$.`;
-    if (fam === 2 && a) { const D = b * b - 4 * a * c; return `${a > 0 ? 'Abre hacia arriba' : 'Abre hacia abajo'}. $\\Delta=${n(D)}$: ${D > 1e-9 ? 'dos raíces' : near(D, 0, 1e-9) ? 'una raíz' : 'ninguna raíz'}.`; }
-    if (fam === 1) return a > 0 ? 'Pendiente positiva: la recta sube.' : a < 0 ? 'Pendiente negativa: la recta baja.' : 'Pendiente cero: recta horizontal.';
-    if (fam === 3) return b > 0 ? 'Con $b>0$ crece sin parar hacia la derecha.' : 'Con $b<0$ decrece y se acerca a la asíntota.';
-    return `Periodo $${b ? n((2 * Math.PI) / Math.abs(b), 2) : '∞'}$ y amplitud $${n(Math.abs(a))}$.`;
+    if (String(p.custom ?? '').trim()) return `Tu función corta el eje horizontal ${n(m.num_raices, 0)} ${m.num_raices === 1 ? 'vez' : 'veces'} entre −10 y 10.`;
+    if (fam === 2 && a) { const D = b * b - 4 * a * c; return `${a > 0 ? 'Abre hacia arriba' : 'Abre hacia abajo'} y corta el eje horizontal en ${D > 1e-9 ? 'dos puntos' : near(D, 0, 1e-9) ? 'un punto (solo lo toca)' : 'ningún punto'}.`; }
+    if (fam === 1) return a > 0 ? 'La recta sube de izquierda a derecha.' : a < 0 ? 'La recta baja de izquierda a derecha.' : 'La recta es plana: no sube ni baja.';
+    if (fam === 3) return b > 0 ? 'Crece cada vez más rápido hacia la derecha.' : 'Baja y se va pegando a una línea sin tocarla nunca.';
+    return `Cada ola dura ${b ? n((2 * Math.PI) / Math.abs(b), 2) : '∞'} unidades y sube o baja ${n(Math.abs(a))} desde el centro.`;
   },
   view({ ctx, w, h, state: s, pointer }) {
     gridFill(ctx, w, h, 24);
@@ -165,14 +165,14 @@ export const functionsExtra: Extra<FState> = {
     if (Number.isFinite(y0) && Math.abs(y0) < ym) { ctx.fillStyle = COLORS[2]; ctx.beginPath(); ctx.arc(X(0), Y(y0), 5.5, 0, 7); ctx.fill(); callout(ctx, X(0), Y(y0), X(0) + 38, Y(y0) + (y0 > 0 ? 34 : -34), `corte con y: ${n(y0, 2)}`, COLORS[2], 16); }
     s.roots.forEach((r, i) => { ctx.fillStyle = PEN; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(r), Y(0), 6, 0, 7); ctx.fill(); ctx.stroke(); if (i < 4) mono(ctx, `x=${n(r, 2)}`, X(r), Y(0) + (i % 2 ? -14 : 24), 'center', 11, PEN); });
     if (Number.isFinite(s.vx) && Math.abs(s.vy) < ym) { ctx.fillStyle = COLORS[3]; ctx.strokeStyle = INK; ctx.beginPath(); ctx.rect(X(s.vx) - 5.5, Y(s.vy) - 5.5, 11, 11); ctx.fill(); ctx.stroke(); callout(ctx, X(s.vx), Y(s.vy), X(s.vx) + 46, Y(s.vy) + (s.a > 0 ? 30 : -30), `vértice (${n(s.vx, 1)}; ${n(s.vy, 1)})`, COLORS[3], 16); }
-    if (s.family === 3) hand(ctx, `asíntota y = ${n(s.c)}`, 14, Y(s.c) - 8, 'left', 16, MUT);
-    if (s.family === 4) hand(ctx, `línea media y = ${n(s.c)}`, 14, Y(s.c) - 8, 'left', 16, MUT);
+    if (s.family === 3) hand(ctx, `línea a la que se acerca: y = ${n(s.c)}`, 14, Y(s.c) - 8, 'left', 16, MUT);
+    if (s.family === 4) hand(ctx, `centro de la onda: y = ${n(s.c)}`, 14, Y(s.c) - 8, 'left', 16, MUT);
     // cursor
     if (pointer) {
       const x = (pointer.x - ox) / sc, y = s.fn(x);
       if (Number.isFinite(y) && Math.abs(y) < ym) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(X(x), Y(y), 4, 0, 7); ctx.fill(); mono(ctx, `(${n(x, 2)} ; ${n(y, 2)})`, Math.min(w - 80, X(x) + 10), Y(y) - 10, 'left', 12, INK); }
     }
     label(ctx, s.expr, 14, 24, 'left', 15, INK);
-    hand(ctx, 'pasa el cursor sobre la curva', w - 12, h - 12, 'right', 16, MUT);
+    hand(ctx, 'pasa el mouse o el dedo sobre la curva', w - 12, h - 12, 'right', 16, MUT);
   },
 };

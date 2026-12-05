@@ -1,0 +1,30 @@
+{
+  "sim": "fis.mrua",
+  "escena": "El carrito avanza sobre una regla marcada en metros. Las copias más claras muestran dónde estaba cada segundo: si quedan cada vez más separadas, va acelerando; si están a la misma distancia, va a velocidad constante.",
+  "medidas": {
+    "x_final": {"nombre": "Dónde termina", "unidad": "m", "ayuda": "Posición en la regla al final"},
+    "v_final": {"nombre": "Qué tan rápido va al final", "unidad": "m/s"},
+    "desplazamiento": {"nombre": "Cuánto se movió", "unidad": "m", "ayuda": "Diferencia entre donde termina y donde empezó"}
+  },
+  "variables": {"t": "Tiempo (s)", "x": "Posición (m)", "v": "Velocidad (m/s)", "a": "Aceleración (m/s²)"},
+  "lecturas": {
+    "xt": {
+      "titulo": "Dónde está en cada momento",
+      "lectura": "si la línea es recta, va a velocidad constante. Si se curva hacia arriba, cada segundo avanza más: está acelerando."
+    },
+    "vt": {
+      "titulo": "Qué tan rápido va en cada momento",
+      "lectura": "una línea plana es velocidad constante. Si sube, acelera; si baja, frena. Qué tan empinada esté es la aceleración."
+    },
+    "at": {
+      "titulo": "Aceleración en cada momento",
+      "lectura": "aquí la aceleración no cambia, por eso la línea es plana. Si está en cero, el carrito ni acelera ni frena."
+    }
+  },
+  "controles": {
+    "x0": {"nombre": "Dónde empieza", "ayuda": "La marca de la pista donde arranca el carrito."},
+    "v0": {"nombre": "Rapidez al empezar"},
+    "a": {"nombre": "Cuánto acelera o frena"},
+    "T": {"nombre": "Cuánto tiempo dura", "ayuda": "Segundos que se mueve el carrito."}
+  }
+}

@@ -53,14 +53,14 @@ export const statsExtra: Extra<StState> = {
       explicacion: 'La media pasa de 4 a 18,4, pero la mediana sigue en 3. Solo cuenta el orden, no qué tan lejos está el extremo.',
       check: (b, a) => a.mediana === b.mediana && a.media > b.media * 4 },
     { id: 'suma', titulo: 'Sumar a todos', setup: { data: '2, 3, 3, 4, 8' }, cambio: { data: '12, 13, 13, 14, 18' },
-      pregunta: 'Sumas 10 a cada dato. La desviación estándar...',
+      pregunta: 'Sumas 10 a cada dato. Qué tan regados están (la desviación estándar)...',
       opciones: ['Sube 10', 'No cambia', 'Se duplica'], correcta: 1,
       explicacion: 'Todos los datos se desplazan lo mismo, así que las distancias entre ellos y a la media no cambian. La media sí sube 10.',
       check: (b, a) => near(a.desviacion, b.desviacion, 1e-9) && near(a.media - b.media, 10, 1e-9) },
     { id: 'multiplica', titulo: 'Multiplicar por 2', setup: { data: '2, 3, 3, 4, 8' }, cambio: { data: '4, 6, 6, 8, 16' },
-      pregunta: 'Multiplicas todos los datos por 2. La desviación estándar...',
+      pregunta: 'Multiplicas todos los datos por 2. Qué tan regados están (la desviación estándar)...',
       opciones: ['Se duplica', 'Queda igual', 'Se cuadruplica'], correcta: 0,
-      explicacion: 'Las distancias se duplican, por lo que $\\sigma$ se duplica (la varianza $\\sigma^2$ sí se cuadruplica). También se duplican la media y el rango.',
+      explicacion: 'Se duplica: los datos quedan el doble de separados entre sí. La media y el rango también se duplican.',
       check: (b, a) => near(a.desviacion / b.desviacion, 2, 1e-9) && near(a.rango / b.rango, 2, 1e-9) },
     { id: 'repetir', titulo: 'Repetir un dato', setup: { data: '2, 3, 3, 4, 8' }, cambio: { data: '2, 3, 3, 3, 3, 4, 8' },
       pregunta: 'Agregas dos veces más el dato 3. ¿Qué pasa con la moda?',
@@ -115,16 +115,16 @@ export const statsExtra: Extra<StState> = {
     ctx.fillStyle = COLORS[2]; ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(X(st.mean) - 10, base + 24); ctx.lineTo(X(st.mean) + 10, base + 24); ctx.lineTo(X(st.mean), base + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
     hand(ctx, `media ${n(st.mean, 2)}`, X(st.mean), base + 44, 'center', 19, COLORS[2]);
     if (Number.isFinite(st.mode)) { ctx.strokeStyle = COLORS[3]; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(X(st.mode), base - r - ((bins.get(Math.round(X(st.mode) / (2 * r))) || 1) - 1) * step / 2, 20 + ((bins.get(Math.round(X(st.mode) / (2 * r))) || 1) - 1) * step / 2, 0, 7); ctx.stroke(); ctx.setLineDash([]); hand(ctx, `moda ${n(st.mode, 2)}`, X(st.mode), base - 2 * r - ((bins.get(Math.round(X(st.mode) / (2 * r))) || 1)) * step - 6, 'center', 17, COLORS[3]); }
-    hand(ctx, `±1 desviación (${n(st.sd, 2)})`, X(st.mean + st.sd) - 6, 24, 'right', 16, COLORS[2]);
+    hand(ctx, `zona típica: promedio ± ${n(st.sd, 2)}`, X(st.mean + st.sd) - 6, 46, 'right', 16, COLORS[2]);
     // diagrama de caja
     const by = 286, bh = 26;
     const inside = d.filter((v) => v >= fences[0] && v <= fences[1]), wl = Math.min(...inside), wh = Math.max(...inside);
     ctx.strokeStyle = INK; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(X(wl), by); ctx.lineTo(X(st.q1), by); ctx.moveTo(X(st.q3), by); ctx.lineTo(X(wh), by); ctx.moveTo(X(wl), by - 9); ctx.lineTo(X(wl), by + 9); ctx.moveTo(X(wh), by - 9); ctx.lineTo(X(wh), by + 9); ctx.stroke();
     ctx.fillStyle = 'rgba(92,225,255,.28)'; ctx.fillRect(X(st.q1), by - bh / 2, X(st.q3) - X(st.q1), bh); ctx.strokeRect(X(st.q1), by - bh / 2, X(st.q3) - X(st.q1), bh);
     ctx.strokeStyle = PEN; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(st.median), by - bh / 2); ctx.lineTo(X(st.median), by + bh / 2); ctx.stroke();
-    d.filter((v) => v < fences[0] || v > fences[1]).forEach((v) => { ctx.fillStyle = COLORS[4]; ctx.beginPath(); ctx.arc(X(v), by, 5, 0, 7); ctx.fill(); mono(ctx, 'atípico', X(v), by - 16, 'center', 10.5, COLORS[4]); });
+    d.filter((v) => v < fences[0] || v > fences[1]).forEach((v) => { ctx.fillStyle = COLORS[4]; ctx.beginPath(); ctx.arc(X(v), by, 5, 0, 7); ctx.fill(); mono(ctx, 'muy diferente', X(v), by - 16, 'center', 10.5, COLORS[4]); });
     mono(ctx, `Q1 ${n(st.q1, 2)}`, X(st.q1), by + 30, 'center', 11, MUT); mono(ctx, `Q3 ${n(st.q3, 2)}`, X(st.q3), by + 30, 'center', 11, MUT);
-    label(ctx, 'diagrama de caja', pl - 10, by - 20, 'left', 12, MUT);
-    mono(ctx, `n = ${st.n}   rango = ${n(st.range, 2)}`, pr + 10, 20, 'right', 12, INK);
+    label(ctx, 'caja: aquí está la mitad central de los datos (de Q1 a Q3)', pl - 10, by - 20, 'left', 12, MUT);
+    mono(ctx, `${st.n} datos   ·   del menor al mayor hay ${n(st.range, 2)}`, pr + 10, 20, 'right', 12, INK);
   },
 };

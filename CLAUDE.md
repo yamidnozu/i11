@@ -39,7 +39,7 @@ $env:VITE_FREE_MODE = '1'; $env:VITE_ICFES = '1'; npm run dev
 
 - `VITE_FREE_MODE=1`: desbloquea las paletas.
 - `VITE_ICFES=1`: incluye el contenido oficial. **Solo para uso local** (ver Licencia).
-- Pruebas: 206 sin contenido ICFES, 823 con él (`$env:VITE_ICFES='1'; npx vitest run`).
+- Pruebas: 226 sin contenido ICFES, 843 con él (`$env:VITE_ICFES='1'; npx vitest run`).
 - `npm run validar`: revisa el contenido. `npm run build`: compila a `dist/`.
 - Vista previa en la app de escritorio: configuración `saber11` en `.claude/launch.json` (local, sin versionar, puerto 5173, activa ambas variables).
 - `npm run gen` y `npm run queue` no funcionan: `tools/generate/` está vacío.
@@ -84,6 +84,8 @@ Rutas principales: `#/`, `#/aprender`, `#/unidad/<id>`, `#/practicar`, `#/diag`,
 ## Trampas conocidas
 
 - **No edites `content/icfes/<prefijo>/preguntas.json`**: el pipeline lo regenera. Corrige en `overrides.json` y en `hojas/<id>.json` de la misma carpeta.
+- El laboratorio del proyectil que se muestra sale de `content/labs/proyectil.json` (dibujo, experimentos, casos y «Observa»), no de `src/learn/projectile.ts`.
+- Los textos que ve el estudiante en los laboratorios van en lenguaje sencillo; nombres y ayudas de controles, medidas y gráficas se ponen en `content/guias/<id>.json`.
 - El contenido mal formado se omite en silencio (queda en `CONTENT_WARNINGS`); usa `npm run validar`.
 - `src/adaptive/areas.ts` está marcado como solo lectura en este equipo. Para editarlo hay que quitar la marca y volver a ponerla.
 - `docs/CONTEXTO.md`, `README.md` e `informe_icfes.md` tienen cifras antiguas (pruebas, hojas "revisadas"). Ante una diferencia, mide en el código.

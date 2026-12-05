@@ -72,31 +72,31 @@ export const ohmExtra: Extra<Circuit> = {
     saber11: 'Identifica primero qué está en serie y qué en paralelo, y reduce el circuito paso a paso. Si dos ramas están en paralelo, comparten voltaje: calcula la corriente de cada una con $I=V/R$ y verifica que sumen la total.',
   },
   presets: [
-    { id: 'base', label: 'Circuito del ejemplo', desc: '$12$ V, $R_1=2$, $R_2=6$, $R_3=3$. Total $4\\,\\Omega$ y $3$ A: todo cuadra con números enteros.', params: { V: 12, R1: 2, R2: 6, R3: 3 } },
-    { id: 'iguales', label: 'Ramas iguales', desc: 'Con $R_2=R_3=6$ la corriente se reparte por la mitad y el paralelo vale $3\\,\\Omega$.', params: { V: 12, R1: 2, R2: 6, R3: 6 } },
-    { id: 'abierta', label: 'Una rama casi abierta', desc: 'Con $R_3=20\\,\\Omega$ casi toda la corriente se va por $R_2$.', params: { V: 12, R1: 2, R2: 2, R3: 20 } },
-    { id: 'casi', label: 'Casi un cortocircuito', desc: 'Una rama de $0{,}5\\,\\Omega$ deja pasar una corriente enorme. Por eso los cables se calientan.', params: { V: 12, R1: 0.5, R2: 6, R3: 0.5 } },
+    { id: 'base', label: 'Circuito del ejemplo', desc: 'Pila de 12 V, R1 = 2, R2 = 6 y R3 = 3. Todo da números enteros: 4 Ω en total y 3 A.', params: { V: 12, R1: 2, R2: 6, R3: 3 } },
+    { id: 'iguales', label: 'Ramas iguales', desc: 'Con R2 y R3 de 6 Ω, la corriente se reparte por mitades.', params: { V: 12, R1: 2, R2: 6, R3: 6 } },
+    { id: 'abierta', label: 'Una rama casi abierta', desc: 'Con R3 de 20 Ω, casi toda la corriente se va por R2, el camino fácil.', params: { V: 12, R1: 2, R2: 2, R3: 20 } },
+    { id: 'casi', label: 'Casi un cortocircuito', desc: 'Un camino de solo 0,5 Ω deja pasar una corriente enorme. Por eso los cables se calientan.', params: { V: 12, R1: 0.5, R2: 6, R3: 0.5 } },
   ],
   experiments: [
     { id: 'rp', titulo: 'Un camino más', setup: { V: 12, R1: 2, R2: 6, R3: 20 }, cambio: { R3: 3 },
-      pregunta: 'Bajas $R_3$ de $20$ a $3\\,\\Omega$ (una rama más fácil). La resistencia total del circuito...',
+      pregunta: 'Bajas R3 de 20 a 3 Ω: le abres a la corriente un camino más fácil. La resistencia de todo el circuito...',
       opciones: ['Aumenta', 'Disminuye', 'Queda igual'], correcta: 1,
-      explicacion: 'Disminuye: pasa de 6,6 Ω a 4 Ω. En paralelo, abrir un camino más fácil siempre baja la resistencia equivalente.',
+      explicacion: 'Disminuye: de 6,6 Ω a 4 Ω. Con un camino más fácil, a la corriente le cuesta menos pasar, como cuando abren otro carril en una vía llena.',
       check: (b, a) => a.R_total < b.R_total && near(a.R_total, 4, 0.01) },
     { id: 'v2', titulo: 'Doble voltaje', setup: { V: 6, R1: 2, R2: 6, R3: 3 }, cambio: { V: 12 },
-      pregunta: 'Duplicas la fuente de $6$ a $12$ V. La corriente total se multiplica por 2. ¿Y la potencia total?',
+      pregunta: 'Duplicas la pila de 6 a 12 V y la corriente también se duplica. ¿Qué pasa con la energía que gasta el circuito cada segundo (la potencia)?',
       opciones: ['Se duplica', 'Se cuadruplica', 'Queda igual'], correcta: 1,
-      explicacion: '$P=V^2/R$: con $R$ fija, duplicar $V$ cuadruplica $P$ (9 W → 36 W).',
+      explicacion: 'Se cuadruplica (de 9 W a 36 W): hay el doble de empuje y el doble de corriente, y 2 × 2 = 4.',
       check: (b, a) => near(a.I_total / b.I_total, 2, 0.01) && near(a.potencia / b.potencia, 4, 0.01) },
-    { id: 'div', titulo: 'Divisor de voltaje', setup: { V: 12, R1: 2, R2: 6, R3: 3 }, cambio: { R1: 6 },
-      pregunta: 'Subes $R_1$ de $2$ a $6\\,\\Omega$. El voltaje que llega al paralelo ($R_2$ y $R_3$)...',
+    { id: 'div', titulo: 'Quién se queda con el voltaje', setup: { V: 12, R1: 2, R2: 6, R3: 3 }, cambio: { R1: 6 },
+      pregunta: 'Subes R1 de 2 a 6 Ω. El voltaje que les llega a los dos caminos de la derecha (R2 y R3)...',
       opciones: ['Sube', 'Baja', 'Queda igual'], correcta: 1,
-      explicacion: 'Baja de 6 V a 3 V. En serie el voltaje se reparte en proporción a las resistencias: R1 se queda con una parte mayor.',
+      explicacion: 'Baja de 6 V a 3 V. Las resistencias en fila se reparten el voltaje de la pila: la más grande se queda con más. Si R1 crece, les deja menos a las demás.',
       check: (b, a) => a.V_paralelo < b.V_paralelo && near(a.V_paralelo, 3, 0.01) },
     { id: 'igual', titulo: 'Dos ramas iguales', setup: { V: 12, R1: 2, R2: 6, R3: 3 }, cambio: { R3: 6 },
-      pregunta: 'Cambias $R_3$ para que sea igual a $R_2=6\\,\\Omega$. El paralelo vale...',
+      pregunta: 'Pones R3 igual a R2 (6 Ω). ¿Cuánto vale la resistencia de los dos caminos juntos?',
       opciones: ['12 Ω', '6 Ω', '3 Ω'], correcta: 2,
-      explicacion: 'Dos resistencias iguales en paralelo valen la mitad: $6/2=3\\,\\Omega$. Cada rama lleva la mitad de la corriente.',
+      explicacion: 'La mitad: 3 Ω. Dos caminos iguales dejan pasar el doble que uno solo, y por cada uno va la mitad de la corriente.',
       check: (b, a) => near(a.R_paralelo, 3, 0.01) && near(a.I_R2, a.I_R3, 1e-9) },
   ],
   solution: (p) => {
@@ -146,16 +146,16 @@ export const ohmExtra: Extra<Circuit> = {
     flow(ctx, [[X2, B], [L, B], [L, my + 8]], c.I, time, skip, dc);
     // rótulos
     mono(ctx, `R₁ = ${n(c.R1, 1)} Ω`, 250, T - 28, 'center', 13, COLORS[0]);
-    mono(ctx, `V₁ = ${n(c.V1, 2)} V`, 250, T + 34, 'center', 12, MUT);
+    mono(ctx, `le llegan ${n(c.V1, 1)} V`, 250, T + 34, 'center', 12, MUT);
     mono(ctx, `R₂ = ${n(c.R2, 1)} Ω`, X2 - 24, my - 6, 'right', 13, COLORS[1]);
-    mono(ctx, `I₂ = ${n(c.I2, 2)} A`, X2 - 24, my + 12, 'right', 12, MUT);
+    mono(ctx, `pasan ${n(c.I2, 2)} A`, X2 - 24, my + 12, 'right', 12, MUT);
     mono(ctx, `R₃ = ${n(c.R3, 1)} Ω`, X3 + 24, my - 6, 'left', 13, COLORS[2]);
-    mono(ctx, `I₃ = ${n(c.I3, 2)} A`, X3 + 24, my + 12, 'left', 12, MUT);
+    mono(ctx, `pasan ${n(c.I3, 2)} A`, X3 + 24, my + 12, 'left', 12, MUT);
     arrow(ctx, 330, T - 24, 380, T - 24, PEN, 2.4);
-    mono(ctx, `I = ${n(c.I, 2)} A`, 392, T - 20, 'left', 14, PEN);
+    mono(ctx, `corriente ${n(c.I, 2)} A`, 392, T - 20, 'left', 14, PEN);
     dim(ctx, X2, B + 4, X3, B + 4, `mismo voltaje: ${n(c.Vp, 2)} V`, { off: 26, color: COLORS[3] });
-    hand(ctx, 'serie: misma I', 250, B - 24, 'center', 18, PEN);
-    hand(ctx, 'paralelo: mismo V', (X2 + X3) / 2, T - 34, 'center', 18, PEN);
-    mono(ctx, `R_total = ${n(c.Rt, 2)} Ω   ·   P = ${n(c.Ptot, 1)} W`, w / 2, h - 12, 'center', 13, INK);
+    hand(ctx, 'por R1 pasa toda la corriente', 250, B - 24, 'center', 18, PEN);
+    hand(ctx, 'aquí se reparte en dos caminos', (X2 + X3) / 2, T - 34, 'center', 18, PEN);
+    mono(ctx, `resistencia total ${n(c.Rt, 2)} Ω   ·   gasta ${n(c.Ptot, 1)} W`, w / 2, h - 12, 'center', 13, INK);
   },
 };

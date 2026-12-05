@@ -4,6 +4,20 @@ import type { SimConfig, Params } from '../core/types';
 
 export interface FState { fn: (x: number) => number; family: number; a: number; b: number; c: number; error?: string; roots: number[]; vx: number; vy: number; y0: number; expr: string }
 
+/** Escribe un número sin decimales de más y con signo menos tipográfico. */
+const num = (v: number) => String(+v.toFixed(3)).replace('.', ',').replace('-', '−');
+/** Polinomio legible: omite términos en cero y coeficientes 1, y escribe «− 4x» en vez de «+ -4x». */
+function poly(ts: [number, string][]): string {
+  const out: string[] = [];
+  for (const [k, s] of ts) {
+    if (!k) continue;
+    const c = s && Math.abs(k) === 1 ? '' : num(Math.abs(k));
+    out.push((out.length ? (k < 0 ? ' − ' : ' + ') : k < 0 ? '−' : '') + c + s);
+  }
+  return out.join('') || '0';
+}
+const coef = (a: number) => (a === 1 ? '' : a === -1 ? '−' : `${num(a)}·`);
+const mas = (c: number) => (c ? (c < 0 ? ` − ${num(-c)}` : ` + ${num(c)}`) : '');
 function makeFn(p: Params): { fn: (x: number) => number; error?: string; expr: string } {
   const a = +p.a, b = +p.b, c = +p.c, fam = +p.family;
   const custom = String(p.custom ?? '').trim();
@@ -16,10 +30,10 @@ function makeFn(p: Params): { fn: (x: number) => number; error?: string; expr: s
     }
   }
   switch (fam) {
-    case 1: return { fn: (x) => a * x + b, expr: `f(x) = ${a}x + ${b}` };
-    case 2: return { fn: (x) => a * x * x + b * x + c, expr: `f(x) = ${a}x² + ${b}x + ${c}` };
-    case 3: return { fn: (x) => a * Math.exp(b * x) + c, expr: `f(x) = ${a}·e^(${b}x) + ${c}` };
-    default: return { fn: (x) => a * Math.sin(b * x) + c, expr: `f(x) = ${a}·sen(${b}x) + ${c}` };
+    case 1: return { fn: (x) => a * x + b, expr: `f(x) = ${poly([[a, 'x'], [b, '']])}` };
+    case 2: return { fn: (x) => a * x * x + b * x + c, expr: `f(x) = ${poly([[a, 'x²'], [b, 'x'], [c, '']])}` };
+    case 3: return { fn: (x) => a * Math.exp(b * x) + c, expr: `f(x) = ${coef(a)}e^(${b === 1 ? '' : num(b)}x)${mas(c)}` };
+    default: return { fn: (x) => a * Math.sin(b * x) + c, expr: `f(x) = ${coef(a)}sen(${b === 1 ? '' : num(b)}x)${mas(c)}` };
   }
 }
 

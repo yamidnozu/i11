@@ -49,24 +49,24 @@ export const probabilityExtra: Extra<PrState> = {
   ],
   experiments: [
     { id: 'lln', titulo: 'Más lanzamientos', setup: { modo: 1, N: 100 }, cambio: { N: 10000 },
-      pregunta: 'Pasas de 100 a 10 000 lanzamientos de un dado. La diferencia entre cada frecuencia y $1/6$...',
+      pregunta: 'Pasas de 100 a 10 000 lanzamientos de un dado. Qué tan lejos quedan las barras de la línea teórica (1 de cada 6)...',
       opciones: ['Crece', 'Se hace menor', 'Queda igual'], correcta: 1,
-      explicacion: 'Ley de los grandes números: el error típico baja como $1/\\sqrt{n}$. Con 100 lanzamientos la desviación máxima ronda el 4 %; con 10 000, cerca del 1 %.',
+      explicacion: 'Se hace menor. Con 100 lanzamientos las barras se alejan de la línea hasta un 4 %; con 10 000, solo cerca del 1 %. Entre más lanzas, más se parece a la teoría: es la ley de los grandes números.',
       check: (b, a) => a.desviacion_max < b.desviacion_max && a.desviacion_max < 0.02 },
     { id: 'siete', titulo: 'La suma más probable', setup: { modo: 2, N: 2000 }, cambio: { modo: 2 },
       pregunta: 'Lanzas dos dados. ¿Qué suma es la más probable?',
       opciones: ['6', '7', '12'], correcta: 1,
-      explicacion: 'El 7 se forma de 6 maneras: $(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$. Probabilidad $6/36=1/6$.',
+      explicacion: 'El 7, porque se puede armar de 6 maneras: 1+6, 2+5, 3+4, 4+3, 5+2 y 6+1. Son 6 de las 36 combinaciones posibles.',
       check: () => { const t = theoretical(2); return t.indexOf(Math.max(...t)) + 2 === 7 && Math.abs(Math.max(...t) - 1 / 6) < 1e-12; } },
     { id: 'extremo', titulo: 'Sumas extremas', setup: { modo: 2, N: 2000 }, cambio: { modo: 2 },
       pregunta: 'Con dos dados, ¿cuál es la probabilidad de que la suma sea exactamente 2?',
       opciones: ['1/12', '1/36', '1/6'], correcta: 1,
-      explicacion: 'Solo hay una combinación, $(1,1)$, entre 36 posibles: $1/36\\approx2{,}8\\,\\%$.',
+      explicacion: 'Solo sale con 1 + 1: es 1 de 36 combinaciones, menos del 3 % de las veces.',
       check: () => Math.abs(theoretical(2)[0] - 1 / 36) < 1e-12 },
     { id: 'cara', titulo: 'Una cara concreta', setup: { modo: 1, N: 600 }, cambio: { modo: 1 },
       pregunta: 'En 6 000 lanzamientos de un dado, ¿cuántas veces esperas que salga el 3?',
       opciones: ['600', '1 000', '3 000'], correcta: 1,
-      explicacion: 'Esperado $E=6000\\cdot\\frac16=1000$. En la práctica saldrá cerca de 1 000, no exactamente.',
+      explicacion: 'Unas 1 000 veces, porque cada cara sale 1 de cada 6 veces: 6 000 ÷ 6 = 1 000. Casi nunca exactamente 1 000, pero cerca.',
       check: () => Math.abs(6000 * theoretical(1)[2] - 1000) < 1e-9 },
   ],
   solution: (p, m) => {
@@ -90,7 +90,7 @@ export const probabilityExtra: Extra<PrState> = {
   },
   insight: (p, m) => {
     const N = +p.N;
-    return m.lanzamientos >= N ? `Con ${n(N, 0)} lanzamientos, la barra más lejana de la teoría se desvía ${n((m.desviacion_max || 0) * 100, 2)} puntos porcentuales.` : 'Corre la simulación y mira cómo las barras se acercan a las líneas teóricas.';
+    return m.lanzamientos >= N ? `Con ${n(N, 0)} lanzamientos, la barra más alejada está a ${n((m.desviacion_max || 0) * 100, 1)} % de lo que dice la teoría. Lanza más y mira cómo se acercan.` : 'Mira cómo, a medida que lanzas, las barras se acercan a la línea punteada.';
   },
   view({ ctx, w, h, state: s }) {
     gridFill(ctx, w, h, 20);
@@ -112,9 +112,9 @@ export const probabilityExtra: Extra<PrState> = {
       if (s.n) mono(ctx, `${s.counts[i]}`, x + bw / 2, pb + 34, 'center', 10, MUT);
     });
     label(ctx, s.modo === 1 ? 'cara del dado' : 'suma de los dos dados', (pl + pr) / 2, h - 12, 'center', 12, MUT);
-    mono(ctx, `n = ${s.n}`, pl + 4, 28, 'left', 15, INK);
+    mono(ctx, `${s.n} lanzamientos`, pl + 4, 28, 'left', 15, INK);
     hand(ctx, 'línea punteada: probabilidad teórica', pr, 24, 'right', 18, PEN);
-    hand(ctx, 'zona amarilla: dónde cae la barra el 95 % de las veces', pr, 44, 'right', 16, COLORS[1]);
-    mono(ctx, s.n ? `desviación máxima: ${n(s.maxDev * 100, 2)} %` : '', pl + 4, 46, 'left', 12, COLORS[4]);
+    hand(ctx, 'zona amarilla: lo normal por puro azar', pr, 44, 'right', 16, COLORS[1]);
+    mono(ctx, s.n ? `la barra más alejada: a ${n(s.maxDev * 100, 1)} % de la línea` : '', pl + 4, 46, 'left', 12, COLORS[4]);
   },
 };

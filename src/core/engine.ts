@@ -24,6 +24,13 @@ export function evaluateChallenge(ch: Challenge, m: M): boolean {
 
 const lsGet = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
+/** Número para estudiantes: sin decimales de más (13,671 → 13,7; 0,04321 → 0,043; 16,038 → 16). */
+export function amigable(v: number): string {
+  if (!Number.isFinite(v)) return '—';
+  const a = Math.abs(v);
+  const o: Intl.NumberFormatOptions = a === 0 || Number.isInteger(v) || a >= 100 ? { maximumFractionDigits: 0 } : a >= 10 ? { maximumFractionDigits: 1 } : a >= 1 ? { maximumFractionDigits: 2 } : { maximumSignificantDigits: 2 };
+  return v.toLocaleString('es-CO', o);
+}
 const cell = (k: string, v: string) => h('div', { class: 'cell' }, h('span', { class: 'k' }, k), h('span', { class: 'v' }, v));
 
 /** Laboratorio interactivo: escenario, controles, explicación, experimentos con predicción y resolución en vivo. */
@@ -75,11 +82,23 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
   const readoutsEl = h('div', { class: 'readouts', role: 'group', 'aria-label': 'Medidas' });
   const insightP = h('p');
   const insightEl = h('div', { class: 'insight' }, h('span', { class: 'hand' }, 'Observa'), insightP);
+  /* ---------- lenguaje sencillo: nombres, unidades y números que se leen ---------- */
+  const G = cfg.guia ?? {};
+  const variable = (k: string) => G.variables?.[k] ?? cfg.measureLabels?.[k] ?? k;
+  const medida = (k: string) => {
+    const m = G.medidas?.[k];
+    if (m) return m;
+    const l = cfg.measureLabels?.[k] ?? k, u = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(l);
+    return u ? { nombre: u[1], unidad: u[2] } : { nombre: l };
+  };
   const graphBox = h('div', { class: 'graphs' });
   const graphCanvases = (cfg.graphs ?? []).map((g, i) => {
-    const c = h('canvas', { width: 440, height: 240, role: 'img', 'aria-label': g.title });
-    graphBox.append(h('figure', { class: 'graph' }, c));
-    return { g, c, color: COLORS[i % COLORS.length] };
+    const L = G.lecturas?.[g.id], xn = variable(g.x), yn = variable(g.y);
+    const titulo = L?.titulo ?? (G.variables ? `${yn} a medida que pasa ${xn.replace(/\s*\(.*\)$/, '').toLowerCase()}` : g.title);
+    const c = h('canvas', { width: 440, height: 240, role: 'img', 'aria-label': titulo });
+    graphBox.append(h('figure', { class: 'graph' }, h('figcaption', { class: 'graph-t' }, titulo), c,
+      h('p', { class: 'graph-l' }, h('b', {}, 'Cómo leerla: '), L?.lectura ?? `de izquierda a derecha avanza ${xn.toLowerCase()}; entre más alta la línea, mayor es ${yn.toLowerCase()}.`)));
+    return { g, c, xn, yn, color: COLORS[i % COLORS.length] };
   });
   const tableBox = h('details', { class: 'datatable' }, h('summary', {}, 'Ver tabla de datos'));
 
@@ -131,6 +150,8 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
   function control(d: ParamDef): HTMLElement {
     const locked = !!challenge?.fixed && d.key in challenge.fixed;
     const id = `p-${uid}-${d.key}`;
+    const cc = cfg.guia?.controles?.[d.key];
+    if (cc?.nombre || cc?.ayuda) d = { ...d, label: cc.nombre ?? d.label, hint: cc.ayuda ?? d.hint };
     const hint = d.hint ? h('p', { class: 'hint' }, d.hint) : null;
     if (d.type === 'custom') return h('div', { class: 'ctl' }, d.build!({ params, set }));
     if (d.type === 'slider') {
@@ -178,9 +199,9 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
 
   /* ---------- lectura de resultados ---------- */
   function computeMeasures() { try { measures = cfg.logic.measures(traj, params); } catch { measures = {}; } }
-  function readoutKeys() { return cfg.readouts ?? Object.keys(measures).slice(0, 6); }
+  function readoutKeys() { return G.medidas ? Object.keys(G.medidas) : cfg.readouts ?? Object.keys(measures).slice(0, 6); }
   function updateReadouts() {
-    readoutsEl.replaceChildren(...readoutKeys().map((k) => h('div', { class: 'ro' }, h('span', { class: 'k' }, cfg.measureLabels?.[k] ?? k), h('span', { class: 'v' }, fmt(measures[k] ?? NaN)))));
+    readoutsEl.replaceChildren(...readoutKeys().map((k) => { const m = medida(k); return h('div', { class: 'ro' }, h('span', { class: 'k' }, m.nombre), h('span', { class: 'v' }, amigable(measures[k] ?? NaN), ...(m.unidad ? [h('small', { class: 'u' }, ' ' + m.unidad)] : [])), ...(m.ayuda ? [h('span', { class: 'ro-ayuda' }, m.ayuda)] : [])); }));
   }
   function updateInsight() {
     const t = cfg.insight ? cfg.insight(params, measures) : '';
@@ -196,7 +217,7 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
       const n = Math.max(1, Math.floor(samples.length / 12));
       t = { cols: keys, rows: samples.filter((_, i) => i % n === 0).slice(0, 14).map((r) => keys.map((k) => r[k] ?? NaN)) };
     } else t = { cols: ['Medida', 'Valor'], rows: Object.entries(measures).map(([k, v]) => [cfg.measureLabels?.[k] ?? k, v]) };
-    tableBox.replaceChildren(h('summary', {}, 'Ver tabla de datos'), h('table', {}, h('thead', {}, h('tr', {}, t.cols.map((c) => h('th', { scope: 'col' }, c)))), h('tbody', {}, t.rows.map((r) => h('tr', {}, r.map((v) => h('td', {}, typeof v === 'number' ? fmt(v) : v)))))));
+    tableBox.replaceChildren(h('summary', {}, 'Ver tabla de datos'), h('table', {}, h('thead', {}, h('tr', {}, t.cols.map((c) => h('th', { scope: 'col' }, variable(c))))), h('tbody', {}, t.rows.map((r) => h('tr', {}, r.map((v) => h('td', {}, typeof v === 'number' ? amigable(v) : v)))))));
   }
 
   /* ---------- dibujo ---------- */
@@ -207,7 +228,8 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
   function drawGraphs() {
     if (!graphCanvases.length || !cfg.logic.sample) return;
     const rows = traj.map((s) => cfg.logic.sample!(s));
-    for (const { g, c, color } of graphCanvases) drawSeries(c, rows, g.x, g.y, g.title, color);
+    // Los ejes se rotulan con nombres en palabras, no con las claves internas.
+    for (const { g, c, xn, yn, color } of graphCanvases) drawSeries(c, rows.map((r) => ({ [xn]: r[g.x], [yn]: r[g.y] })), xn, yn, '', color);
   }
   function refreshAll() {
     computeMeasures(); updateReadouts(); updateInsight(); renderTable();
@@ -308,12 +330,13 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
   function compareTable(e: Experiment): HTMLElement {
     let c = cache.get(e.id);
     if (!c) { c = { b: runHeadless(cfg, expParams(e, false)).measures, a: e.cambio ? runHeadless(cfg, expParams(e, true)).measures : undefined }; cache.set(e.id, c); }
-    const keys = readoutKeys().length ? (cfg.readouts ?? Object.keys(c.b)).filter((k) => Number.isFinite(c!.b[k])).slice(0, 6) : [];
+    const keys = readoutKeys().length ? readoutKeys().filter((k) => Number.isFinite(c!.b[k])).slice(0, 6) : [];
     const head = c.a ? ['Medida', 'Antes', 'Después', 'Cambio'] : ['Medida', 'Resultado'];
     return h('table', { class: 'ba' }, h('thead', {}, h('tr', {}, head.map((t) => h('th', { scope: 'col' }, t)))), h('tbody', {}, keys.map((k) => {
       const b = c!.b[k], a = c!.a?.[k];
-      return h('tr', {}, h('td', {}, cfg.measureLabels?.[k] ?? k), h('td', {}, fmt(b)),
-        ...(a === undefined ? [] : [h('td', {}, fmt(a)), h('td', {}, Number.isFinite(a) && Math.abs(b) > 1e-9 ? `×${fmt(a / b)}` : '—')]));
+      const md = medida(k);
+      return h('tr', {}, h('td', {}, md.nombre + (md.unidad ? ` (${md.unidad})` : '')), h('td', {}, amigable(b)),
+        ...(a === undefined ? [] : [h('td', {}, amigable(a)), h('td', {}, Number.isFinite(a) && Math.abs(b) > 1e-9 ? `×${amigable(a / b)}` : '—')]));
     })));
   }
 
@@ -402,10 +425,11 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
   function pregunta(): string {
     if (cfg.guia?.pregunta) return cfg.guia.pregunta;
     const d = cfg.params.find((x) => x.key === claves[0]);
-    const r = cfg.readouts?.[0] ?? Object.keys(cfg.measureLabels ?? {})[0];
-    const med = r ? cfg.measureLabels?.[r] ?? r : '';
+    const r = readoutKeys()[0] ?? Object.keys(cfg.measureLabels ?? {})[0];
+    const med = r ? medida(r).nombre : '';
     if (!d) return 'Mueve los controles y observa qué cambia.';
-    return med ? `¿Qué pasa con «${quitar(med)}» si cambias «${quitar(d.label)}»?` : `¿Qué cambia en el escenario si mueves «${quitar(d.label)}»?`;
+    const ctl = quitar(cfg.guia?.controles?.[d.key]?.nombre ?? d.label);
+    return med ? `¿Qué pasa con «${quitar(med)}» si cambias «${ctl}»?` : `¿Qué cambia en el escenario si mueves «${ctl}»?`;
   }
   const guiaBox = h('section', { class: 'guia', 'aria-live': 'polite' });
   const aplicar = (P: Paso, conCambio: boolean) => { Object.assign(params, defaults(cfg), P.setup ?? {}, conCambio ? P.cambio ?? {} : {}); challenge = undefined; buildControls(); onParams(); };
@@ -429,7 +453,7 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
     const P = pasos[paso], k = resp, f = fase(), ultimo = paso === pasos.length - 1;
     const pred = P.prediccion;
     const bloquePred = pred ? [
-      ...(k === undefined ? [h('p', { class: 'fine' }, 'Antes de mover nada, predice: ¿qué crees que pasará?')] : []),
+      ...(k === undefined ? [h('p', { class: 'fine' }, P.cambio ? 'El escenario muestra cómo está todo antes del cambio. Predice qué pasará; al responder, el escenario hace el cambio para que lo compares.' : 'Antes de mover nada, predice: ¿qué crees que pasará?')] : []),
       h('div', { class: 'opts', role: 'radiogroup', 'aria-label': 'Tu predicción' }, ...pred.opciones.map((o, i) =>
         h('button', { class: 'opt' + (k !== undefined ? (i === pred.correcta ? ' right' : i === k ? ' wrong' : '') : ''), type: 'button', role: 'radio', 'aria-checked': String(i === k), disabled: k !== undefined, onclick: () => predecir(i) }, h('b', {}, 'ABCDEFGH'[i]), h('span', { html: rich(o) })))),
       ...(k === undefined ? [] : [h('p', { class: 'verdict ' + (k === pred.correcta ? 'ok' : 'bad'), role: 'status' }, k === pred.correcta ? 'Tu predicción fue correcta.' : `No era esa. La respuesta es la ${'ABCDEFGH'[pred.correcta]}.`)]),
@@ -465,11 +489,13 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
     if (P.cambio) aplicar(P, true); else buildControls();
     renderGuia();
   }
+  const escenaEl = G.escena ? h('p', { class: 'escena' }, h('b', {}, 'Qué estás viendo: '), h('span', { html: rich(G.escena) })) : null;
   function layout() {
     cajetin.hidden = guiado;
     const centrales = !guiado || cfg.guia?.graficas || !graphCanvases.length;
-    if (centrales) stageEl.replaceChildren(h('figure', { class: 'stage' }, canvas, hud, cajetin), readoutsEl, insightEl, status, graphBox, tableBox);
-    else { datos.replaceChildren(datos.firstChild!, graphBox, tableBox); stageEl.replaceChildren(h('figure', { class: 'stage' }, canvas, hud, cajetin), readoutsEl, insightEl, status, datos); }
+    const fig = h('figure', { class: 'stage' }, canvas, hud, cajetin), esc = escenaEl ? [escenaEl] : [];
+    if (centrales) stageEl.replaceChildren(fig, ...esc, readoutsEl, insightEl, status, graphBox, tableBox);
+    else { datos.replaceChildren(datos.firstChild!, graphBox, tableBox); stageEl.replaceChildren(fig, ...esc, readoutsEl, insightEl, status, datos); }
     if (guiado) {
       for (const p of Object.values(panes)) { p.hidden = false; p.removeAttribute('role'); }
       for (const [id, d] of Object.entries(secs)) d.replaceChildren(d.firstChild!, panes[id]);

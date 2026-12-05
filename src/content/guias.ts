@@ -1,7 +1,7 @@
-import type { GuiaPaso, SimConfig } from '../core/types';
+import type { GuiaPaso, Lectura, SimConfig } from '../core/types';
 
 /** Guion de exploración de un laboratorio. Formato en `content/README.md` (sección «Guiones de laboratorio»). */
-export interface Guion { sim: string; pregunta?: string; claves?: string[]; pasos: GuiaPaso[] }
+export interface Guion extends Lectura { sim: string; pregunta?: string; claves?: string[]; pasos?: GuiaPaso[] }
 
 const gm = import.meta.glob('../../content/guias/*.json', { eager: true, import: 'default' }) as Record<string, Guion>;
 export const GUIONES: Guion[] = Object.values(gm);
@@ -13,5 +13,6 @@ export const guionDe = (simId: string) => porSim.get(simId);
 export function conGuia(cfg: SimConfig): SimConfig {
   const g = porSim.get(cfg.id);
   if (!g) return cfg;
-  return { ...cfg, guia: { ...cfg.guia, ...(g.pregunta ? { pregunta: g.pregunta } : {}), ...(g.claves ? { claves: g.claves } : {}), pasos: g.pasos } };
+  const { sim: _sim, ...resto } = g;
+  return { ...cfg, guia: { ...cfg.guia, ...resto } };
 }

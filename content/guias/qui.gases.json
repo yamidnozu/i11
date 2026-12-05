@@ -1,0 +1,30 @@
+{
+  "sim": "qui.gases",
+  "escena": "Cada bolita es una partícula del gas que rebota dentro del recipiente. Cuando chocan contra la pared de la derecha la empujan: eso es la presión. A la derecha ves cuántas partículas van a cada velocidad.",
+  "medidas": {
+    "presion": {
+      "nombre": "Presión sobre la pared",
+      "ayuda": "Qué tan fuerte y qué tan seguido golpean las partículas la pared (en unidades del simulador)"
+    },
+    "energia_cinetica_media": {
+      "nombre": "Qué tan rápido se mueven en promedio",
+      "ayuda": "Sube con la temperatura (en unidades del simulador)"
+    },
+    "P_por_A_sobre_NT": {
+      "nombre": "Comprobación de la ley de los gases",
+      "ayuda": "Si este número casi no cambia cuando mueves los controles, la ley se cumple"
+    }
+  },
+  "variables": {"t": "Tiempo", "P": "Presión"},
+  "lecturas": {
+    "pt": {
+      "titulo": "Presión a lo largo del tiempo",
+      "lectura": "la línea sube y baja porque los choques no son parejos, pero se mantiene alrededor de un mismo valor. Ese valor promedio es la presión."
+    }
+  },
+  "controles": {
+    "N": {"nombre": "Cuántas partículas hay"},
+    "T": {"nombre": "Temperatura", "ayuda": "Entre más caliente, más rápido se mueven las partículas."},
+    "W": {"nombre": "Tamaño del recipiente", "ayuda": "Más ancho = más espacio para moverse."}
+  }
+}

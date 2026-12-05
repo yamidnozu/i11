@@ -1,0 +1,19 @@
+{
+  "sim": "mat.estadistica",
+  "escena": "Cada punto es uno de tus datos sobre la recta numérica. Las marcas muestran la media (el promedio), la mediana (el dato del medio) y la moda (el que más se repite). La caja de abajo encierra la mitad central de los datos.",
+  "medidas": {
+    "media": {"nombre": "Media (el promedio)", "ayuda": "Suma de los datos dividida entre cuántos son"},
+    "mediana": {"nombre": "Mediana (el del medio)", "ayuda": "Ordena los datos: es el que queda en la mitad"},
+    "desviacion": {
+      "nombre": "Qué tan regados están",
+      "ayuda": "Desviación estándar: entre más grande, más lejos del promedio están los datos"
+    }
+  },
+  "variables": {"posición": "Puesto", "dato ordenado": "Dato (de menor a mayor)"},
+  "controles": {
+    "data": {
+      "nombre": "Tus datos",
+      "ayuda": "Escribe números separados por coma. Por ejemplo, las notas de tu curso."
+    }
+  }
+}

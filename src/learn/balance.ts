@@ -15,8 +15,8 @@ export const balanceExtra: Extra<BState> = {
   readouts: ['balanceada', 'especies', 'suma_coef_solucion'],
   paramHints: {
     eq: 'Escribe la reacción con -> entre reactivos y productos. Los subíndices van como números: H2O, Ca(OH)2.',
-    coefs: 'Un coeficiente por sustancia, en orden, separados por coma. Es el número que multiplica toda la molécula.',
-    sol: 'Muestra la solución mínima, calculada con álgebra exacta (fracciones, sin redondeos).',
+    coefs: 'El número que va delante de cada sustancia, en orden y separados por coma. Multiplica toda la molécula.',
+    sol: 'Muestra la respuesta con los números más pequeños posibles.',
   },
   learn: {
     resumen: 'Los átomos no se crean ni se destruyen: los que entran son los que salen. Balancear es ajustar coeficientes hasta que cada elemento tenga el mismo número de átomos a ambos lados.',
@@ -94,7 +94,7 @@ export const balanceExtra: Extra<BState> = {
       return steps;
     } catch { return [{ t: 'Revisa la ecuación', tex: '\\text{Usa una flecha ->, y formulas como H2O o Ca(OH)2}' }]; }
   },
-  insight: (_p, m) => (m.balanceada ? '¡Balanceada! Cada elemento tiene los mismos átomos a ambos lados.' : 'Mira las filas con ≠: ahí faltan o sobran átomos. Ajusta el coeficiente de una sustancia que contenga ese elemento.'),
+  insight: (_p, m) => (m.balanceada ? '¡Balanceada! Cada elemento tiene los mismos átomos a ambos lados.' : 'Mira las filas con ≠: en ellas un lado tiene más átomos que el otro. Cambia el número delante de una sustancia que tenga ese elemento.'),
   view({ ctx, w, h, state: s }) {
     gridFill(ctx, w, h, 20);
     if (s.error) { label(ctx, `Revisa la ecuación: ${s.error}`, 20, 44, 'left', 15, COLORS[4]); return; }

@@ -1,0 +1,17 @@
+{
+  "sim": "mat.funciones",
+  "escena": "La curva es el dibujo de la función: para cada x (hacia la derecha) muestra cuánto vale y (hacia arriba). Los puntos marcados son donde corta el eje horizontal (raíces), donde corta el eje vertical y el punto donde la curva da la vuelta (vértice).",
+  "medidas": {
+    "intercepto_y": {"nombre": "Dónde corta el eje vertical", "ayuda": "Lo que vale la función cuando x es 0"},
+    "num_raices": {"nombre": "Cuántas veces corta el eje horizontal", "ayuda": "Contando entre −10 y 10"},
+    "vertice_x": {"nombre": "Dónde da la vuelta la curva", "ayuda": "Valor de x del vértice, en las parábolas"}
+  },
+  "variables": {"x": "x", "f(x)": "Valor de la función"},
+  "controles": {
+    "family": {"nombre": "Tipo de gráfica", "ayuda": "Recta, parábola, exponencial u onda."},
+    "a": {"nombre": "Número a"},
+    "b": {"nombre": "Número b"},
+    "c": {"nombre": "Número c", "ayuda": "Sube o baja toda la gráfica."},
+    "custom": {"nombre": "Escribe tu propia función", "ayuda": "Usa x, a, b y c. Ejemplo: 2x^2 - 3x + 1"}
+  }
+}

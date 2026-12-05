@@ -16,9 +16,18 @@ describe('guiones de laboratorio', () => {
         expect(cfg, `no existe el laboratorio ${g.sim}`).toBeTruthy();
         const keys = cfg!.params.map((p) => p.key);
         for (const k of g.claves ?? []) expect(keys).toContain(k);
-        expect(new Set(g.pasos.map((p) => p.id)).size).toBe(g.pasos.length);
+        for (const k of Object.keys(g.controles ?? {})) expect(keys, `control «${k}»`).toContain(k);
+        expect(new Set((g.pasos ?? []).map((p) => p.id)).size).toBe((g.pasos ?? []).length);
       });
-      for (const p of g.pasos) {
+      it('las medidas y gráficas en palabras apuntan a medidas y gráficas reales', () => {
+        const cfg = getSim(g.sim)!;
+        const m = runHeadless(cfg, defaults(cfg)).measures;
+        for (const k of Object.keys(g.medidas ?? {})) expect(Object.keys(m), `medida «${k}»`).toContain(k);
+        const ids = (cfg.graphs ?? []).map((x) => x.id);
+        for (const k of Object.keys(g.lecturas ?? {})) expect(ids, `gráfica «${k}»`).toContain(k);
+        for (const v of Object.values(g.medidas ?? {})) expect(v.nombre.trim().length).toBeGreaterThan(0);
+      });
+      for (const p of g.pasos ?? []) {
         it(`paso «${p.id}»`, () => {
           const cfg = getSim(g.sim)!;
           const keys = cfg.params.map((x) => x.key);

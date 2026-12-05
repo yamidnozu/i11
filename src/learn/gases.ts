@@ -7,7 +7,7 @@ export const gasExtra: Extra<GState> = {
   size: { width: 800, height: 390 },
   readouts: ['presion', 'energia_cinetica_media', 'P_por_A_sobre_NT'],
   paramHints: {
-    N: 'Cuántas partículas hay. Es el equivalente a los moles $n$.',
+    N: 'Cuántas partículas de gas hay dentro del recipiente.',
     T: 'Temperatura: mide qué tan rápido se mueven las partículas en promedio.',
     W: 'Ancho de la caja. Mueve la pared de la derecha: menos ancho es menos volumen.',
   },
@@ -41,32 +41,32 @@ export const gasExtra: Extra<GState> = {
     saber11: 'Identifica qué se mantiene constante (T, V o n) y escoge la ley correspondiente. Convierte siempre a kelvin. Si la gráfica $P$–$V$ es una hipérbola, es Boyle; si $P$–$T$ es una recta que sale del origen, es Gay-Lussac.',
   },
   presets: [
-    { id: 'base', label: 'Estado inicial', desc: '60 partículas, $T=300$, caja completa. Sirve de referencia para comparar los demás.', params: { N: 60, T: 300, W: 100 } },
+    { id: 'base', label: 'Estado inicial', desc: '60 partículas, temperatura 300 y el recipiente completo. Sirve para comparar los demás casos.', params: { N: 60, T: 300, W: 100 } },
     { id: 'comprimir', label: 'Comprimir a la mitad', desc: 'Con el ancho en 50 el volumen se reduce a la mitad y la presión se duplica (Boyle).', params: { N: 60, T: 300, W: 50 } },
-    { id: 'calentar', label: 'Calentar el doble', desc: 'Con $T=600$ las partículas van más rápido (en color más cálido) y la presión se duplica.', params: { N: 60, T: 600, W: 100 } },
+    { id: 'calentar', label: 'Calentar el doble', desc: 'Con temperatura 600 las partículas van más rápido y la presión se duplica.', params: { N: 60, T: 600, W: 100 } },
     { id: 'mas', label: 'Meter más gas', desc: 'Con 120 partículas hay el doble de choques: la presión se duplica.', params: { N: 120, T: 300, W: 100 } },
-    { id: 'frio', label: 'Enfriar mucho', desc: 'Con $T=100$ casi no se mueven: baja la presión.', params: { N: 60, T: 100, W: 100 } },
+    { id: 'frio', label: 'Enfriar mucho', desc: 'Con temperatura 100 casi no se mueven: baja la presión.', params: { N: 60, T: 100, W: 100 } },
   ],
   experiments: [
     { id: 'boyle', titulo: 'Reducir el volumen', setup: { N: 60, T: 300, W: 100 }, cambio: { W: 50 },
       pregunta: 'Reduces el ancho de la caja a la mitad (el volumen también baja a la mitad). La presión...',
       opciones: ['Se reduce a la mitad', 'Se duplica', 'Queda igual'], correcta: 1,
-      explicacion: 'Boyle: $P\\propto 1/V$. Las partículas tienen menos espacio y golpean las paredes el doble de seguido.',
+      explicacion: 'Se duplica. Con la mitad de espacio, las partículas llegan a la pared el doble de seguido. Es la ley de Boyle: menos volumen, más presión.',
       check: (b, a) => near(a.presion / b.presion, 2, 0.3) },
     { id: 'gay', titulo: 'Calentar el gas', setup: { N: 60, T: 150, W: 100 }, cambio: { T: 300 },
-      pregunta: 'Duplicas la temperatura de $150$ a $300$ (volumen y cantidad fijos). La presión...',
+      pregunta: 'Duplicas la temperatura de 150 a 300, con el mismo recipiente y la misma cantidad de gas. La presión...',
       opciones: ['Se duplica', 'Aumenta un poco', 'Queda igual'], correcta: 0,
-      explicacion: 'Gay-Lussac: $P\\propto T$. Las partículas van más rápido y golpean más seguido y con más fuerza.',
+      explicacion: 'Se duplica. Más calientes, las partículas van más rápido: golpean la pared más seguido y más fuerte. Es la ley de Gay-Lussac.',
       check: (b, a) => near(a.presion / b.presion, 2, 0.3) },
     { id: 'mol', titulo: 'Agregar partículas', setup: { N: 30, T: 300, W: 100 }, cambio: { N: 60 },
       pregunta: 'Duplicas la cantidad de partículas (misma caja y temperatura). La presión...',
       opciones: ['Se duplica', 'Se reduce a la mitad', 'Queda igual'], correcta: 0,
-      explicacion: '$P\\propto n$: el doble de partículas da el doble de choques por segundo.',
+      explicacion: 'Se duplica: el doble de partículas da el doble de golpes contra la pared cada segundo.',
       check: (b, a) => near(a.presion / b.presion, 2, 0.4) },
-    { id: 'ke', titulo: 'Energía por partícula', setup: { N: 30, T: 300, W: 100 }, cambio: { N: 120 },
-      pregunta: 'Cuadruplicas las partículas a la misma temperatura. La energía cinética media de cada partícula...',
-      opciones: ['Se cuadruplica', 'Queda igual', 'Se reduce a la cuarta parte'], correcta: 1,
-      explicacion: 'La energía cinética media depende solo de $T$. Hay más partículas, pero cada una se mueve igual de rápido en promedio.',
+    { id: 'ke', titulo: 'Rapidez de cada partícula', setup: { N: 30, T: 300, W: 100 }, cambio: { N: 120 },
+      pregunta: 'Metes cuatro veces más partículas, a la misma temperatura. En promedio, ¿qué tan rápido se mueve cada partícula?',
+      opciones: ['Cuatro veces más rápido', 'Igual de rápido', 'Cuatro veces más lento'], correcta: 1,
+      explicacion: 'Igual de rápido. Lo rápido que se mueven depende solo de la temperatura. Hay más partículas, pero cada una va, en promedio, a la misma velocidad.',
       check: (b, a) => near(a.energia_cinetica_media / b.energia_cinetica_media, 1, 0.15) },
   ],
   solution: (p) => {
@@ -82,9 +82,9 @@ export const gasExtra: Extra<GState> = {
   insight: (p) => {
     const T = +p.T, W = +p.W;
     if (W <= 60) return 'Caja pequeña: choques más frecuentes con las paredes, presión alta.';
-    if (T >= 500) return 'Temperatura alta: las partículas (en amarillo) son rápidas y golpean fuerte.';
+    if (T >= 500) return 'Temperatura alta: las partículas van rápido y golpean fuerte la pared.';
     if (T <= 150) return 'Temperatura baja: las partículas casi no se mueven y la presión es baja.';
-    return 'Ajusta una variable a la vez y mira qué pasa con la presión.';
+    return 'Cambia una sola cosa a la vez (espacio, temperatura o cantidad) y mira qué pasa con la presión.';
   },
   view({ ctx, w, h, state: s }) {
     gridFill(ctx, w, h, 20);
@@ -104,7 +104,7 @@ export const gasExtra: Extra<GState> = {
     const gp = Math.min(60, 8 + s.pressure * 70);
     arrow(ctx, ox + s.W * sc + 46, oy + bh / 2, ox + s.W * sc + 14, oy + bh / 2, COLORS[4], 3); 
     hand(ctx, 'presión', ox + s.W * sc + 28, oy + bh / 2 - 12, 'center', 17, COLORS[4]);
-    mono(ctx, `ancho = ${n(s.W, 0)}`, ox + (s.W * sc) / 2, oy + bh + 22, 'center', 12, MUT);
+    mono(ctx, `ancho ${n(s.W, 0)}`, ox + (s.W * sc) / 2, oy + bh + 22, 'center', 12, MUT);
     label(ctx, 'lento', ox, oy - 14, 'left', 11, COLORS[0]); label(ctx, 'medio', ox + 50, oy - 14, 'left', 11, COLORS[1]); label(ctx, 'rápido', ox + 100, oy - 14, 'left', 11, COLORS[4]);
     // histograma de rapideces + curva teórica de Maxwell-Boltzmann 2D
     const hx = 440, hy = 70, hw = 320, hh = 220, vmax = 3.4 * sd, nb = 16, bins = Array(nb).fill(0);
@@ -117,13 +117,13 @@ export const gasExtra: Extra<GState> = {
     for (let i = 0; i <= 80; i++) { const v = (vmax * i) / 80, x = hx + (v / vmax) * hw, y = hy + hh - (th(v) / ymax) * hh; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
     ctx.stroke();
     label(ctx, 'rapidez de las partículas →', hx + hw, hy + hh + 20, 'right', 12, MUT);
-    label(ctx, 'cuántas', hx + 6, hy + 10, 'left', 12, MUT);
-    hand(ctx, 'curva teórica', hx + hw - 10, hy + 40, 'right', 18, PEN);
+    label(ctx, 'cuántas partículas', hx + 6, hy + 10, 'left', 12, MUT);
+    hand(ctx, 'lo que predice la teoría', hx + hw - 10, hy + 40, 'right', 18, PEN);
     // manómetro
     const my0 = hy + hh + 52;
     label(ctx, 'presión medida', hx, my0 - 8, 'left', 12, MUT);
     ctx.strokeStyle = INK; ctx.strokeRect(hx, my0, hw, 16); ctx.fillStyle = COLORS[4]; ctx.fillRect(hx, my0, Math.min(hw, (s.pressure / 8) * hw), 16);
-    mono(ctx, `P = ${n(s.pressure, 2)}   V = ${n(s.W * s.H, 0)}   N = ${s.N}   T = ${n(s.T, 0)}`, ox, h - 10, 'left', 13, INK);
+    mono(ctx, `presión ${n(s.pressure, 2)}  ·  espacio ${n(s.W * s.H, 0)}  ·  ${s.N} partículas  ·  temperatura ${n(s.T, 0)}`, ox, h - 10, 'left', 13, INK);
     void gp;
   },
 };

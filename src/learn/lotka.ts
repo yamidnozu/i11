@@ -47,30 +47,30 @@ export const lotkaExtra: Extra<LVState> = {
   },
   presets: [
     { id: 'ciclo', label: 'Ciclo clásico', desc: 'Parte con 40 presas y 9 depredadores y oscila en un ciclo grande.', params: { ...DEF, x0: 40, y0: 9 } },
-    { id: 'eq', label: 'En equilibrio', desc: 'Empieza justo en $(25,10)$: no hay cambios. Es el centro del ciclo.', params: { ...DEF, x0: 25, y0: 10 } },
+    { id: 'eq', label: 'En equilibrio', desc: 'Empieza justo con 25 presas y 10 depredadores: nada cambia. Es el centro del ciclo.', params: { ...DEF, x0: 25, y0: 10 } },
     { id: 'plaga', label: 'Plaga de depredadores', desc: 'Pocas presas y muchos depredadores: las presas se desploman, luego caen los depredadores.', params: { ...DEF, x0: 15, y0: 25 } },
-    { id: 'rapido', label: 'Presas que se multiplican', desc: 'Con $\\alpha=2$ el ciclo es más rápido y el equilibrio de depredadores sube a 20.', params: { alpha: 2, beta: 0.1, delta: 0.02, gamma: 0.5, x0: 25, y0: 20 } },
+    { id: 'rapido', label: 'Presas que se multiplican', desc: 'Si las presas se reproducen el doble de rápido, el ciclo va más rápido y el equilibrio de depredadores sube a 20.', params: { alpha: 2, beta: 0.1, delta: 0.02, gamma: 0.5, x0: 25, y0: 20 } },
   ],
   experiments: [
     { id: 'eq', titulo: 'Empezar en el equilibrio', setup: { ...DEF, x0: 40, y0: 9 }, cambio: { x0: 25, y0: 10 },
-      pregunta: 'Empiezas con 25 presas y 10 depredadores (los valores de equilibrio). Las poblaciones...',
+      pregunta: 'Si empiezas justo con 25 presas y 10 depredadores (el punto de equilibrio), las dos poblaciones...',
       opciones: ['Oscilan con fuerza', 'Se quedan constantes', 'Se extinguen'], correcta: 1,
-      explicacion: 'En $(x^*,y^*)$ ambas derivadas valen cero: las presas que nacen son justo las que comen los depredadores, y los depredadores que nacen son los que mueren.',
+      explicacion: 'Se quedan quietas. Con esos números, las presas que nacen son justo las que se comen, y los depredadores que nacen son los mismos que mueren. Nada sube ni baja.',
       check: (b, a) => b.amplitud_presas > 10 && a.amplitud_presas < 0.5 },
     { id: 'gamma', titulo: 'Depredadores que mueren más rápido', setup: { ...DEF, x0: 40, y0: 9 }, cambio: { gamma: 1 },
-      pregunta: 'Doblas la mortalidad de los depredadores (γ de 0,5 a 1). El nivel de equilibrio de presas...',
-      opciones: ['Baja a la mitad', 'Sube al doble', 'No cambia'], correcta: 1,
-      explicacion: '$x^*=\\gamma/\\delta$ pasa de 25 a 50. Parece contradictorio, pero con depredadores muriendo más rápido, el equilibrio requiere más presas para sostenerlos.',
+      pregunta: 'Ahora los depredadores mueren el doble de rápido. ¿Con cuántas presas se queda todo en equilibrio?',
+      opciones: ['Con la mitad: unas 12', 'Con el doble: 50', 'Con las mismas: 25'], correcta: 1,
+      explicacion: 'Con el doble: pasa de 25 a 50. Suena raro, pero si los depredadores mueren más rápido necesitan mucha más comida para mantenerse, así que el equilibrio pide más presas.',
       check: (b, a) => near(b.eq_presas, 25, 1e-9) && near(a.eq_presas, 50, 1e-9) },
     { id: 'alpha', titulo: 'Presas que se reproducen más rápido', setup: { ...DEF, x0: 40, y0: 9 }, cambio: { alpha: 2 },
-      pregunta: 'Duplicas el crecimiento de las presas (α de 1 a 2). El equilibrio de DEPREDADORES...',
-      opciones: ['Sube al doble', 'Baja a la mitad', 'No cambia'], correcta: 0,
-      explicacion: '$y^*=\\alpha/\\beta$ pasa de 10 a 20. Más presas disponibles sostienen más depredadores.',
+      pregunta: 'Ahora las presas se reproducen el doble de rápido. ¿Cuántos depredadores hay en el equilibrio?',
+      opciones: ['El doble: 20', 'La mitad: 5', 'Los mismos: 10'], correcta: 0,
+      explicacion: 'El doble: de 10 a 20. Con más presas naciendo hay comida para más depredadores.',
       check: (b, a) => near(b.eq_depredadores, 10, 1e-9) && near(a.eq_depredadores, 20, 1e-9) },
     { id: 'ciclo', titulo: '¿Se amortigua?', setup: { ...DEF, x0: 40, y0: 9 }, cambio: { x0: 30 },
-      pregunta: 'En este modelo (sin límites de recursos), una vez empezado el ciclo, ¿qué pasa con la oscilación?',
-      opciones: ['Se amortigua hasta un punto fijo', 'Se repite siempre igual', 'Crece sin parar'], correcta: 1,
-      explicacion: 'El modelo conserva una cantidad $V$ constante, por eso las órbitas son cerradas. (En la realidad otros factores amortiguan el ciclo.)',
+      pregunta: 'En este modelo (sin otros límites, como el pasto que comen las presas), ¿qué pasa con el sube y baja de las poblaciones con el tiempo?',
+      opciones: ['Se va calmando hasta quedarse quieto', 'Se repite siempre igual', 'Cada vez es más grande'], correcta: 1,
+      explicacion: 'Se repite siempre igual: el punto da la misma vuelta una y otra vez. En la naturaleza el ciclo sí se va calmando, por cosas que este modelo no tiene en cuenta (enfermedades, falta de pasto, clima).',
       check: (_b, a) => a.deriva_invariante < 0.01 },
   ],
   solution: (p) => {
@@ -85,7 +85,7 @@ export const lotkaExtra: Extra<LVState> = {
   compare: (_p, m) => [{ label: 'Error del invariante (debe ser ~0)', teoria: 0, sim: m.deriva_invariante, nota: 'Mide qué tan bien el cálculo numérico conserva la cantidad que el modelo dice constante.' }],
   insight: (p) => {
     const xs = +p.gamma / +p.delta, ys = +p.alpha / +p.beta;
-    return `El equilibrio está en ${n(xs, 0)} presas y ${n(ys, 0)} depredadores. Empiezas con ${n(+p.x0, 0)} y ${n(+p.y0, 0)}: ${+p.x0 > xs ? 'más presas' : 'menos presas'} y ${+p.y0 > ys ? 'más depredadores' : 'menos depredadores'} de lo que el equilibrio sostiene.`;
+    return `Con estos números, todo se quedaría quieto con ${n(xs, 0)} presas y ${n(ys, 0)} depredadores. Empiezas con ${n(+p.x0, 0)} presas y ${n(+p.y0, 0)} depredadores, por eso las dos poblaciones suben y bajan por turnos alrededor de ese punto.`;
   },
   view({ ctx, w, h, state: s, traj, p }) {
     gridFill(ctx, w, h, 20);
@@ -96,16 +96,11 @@ export const lotkaExtra: Extra<LVState> = {
     const sx = niceStep(xmax, 6), sy = niceStep(ymax, 5);
     for (let x = 0; x <= xmax; x += sx) mono(ctx, String(x), X(x), pb + 16, 'center', 10);
     for (let y = 0; y <= ymax; y += sy) mono(ctx, String(y), pl - 8, Y(y) + 3, 'right', 10);
-    label(ctx, 'presas →', pr, pb + 34, 'right', 12, COLORS[0]); label(ctx, 'depredadores ↑', pl + 6, pt - 14, 'left', 12, COLORS[4]);
-    // campo de direcciones
-    for (let i = 1; i < 10; i++) for (let j = 1; j < 8; j++) {
-      const x = (xmax * i) / 10, y = (ymax * j) / 8, dx = al * x - be * x * y, dy = de * x * y - ga * y, vx = dx * ((pr - pl) / xmax), vy = -dy * ((pb - pt) / ymax), m = Math.hypot(vx, vy) || 1;
-      arrow(ctx, X(x) - (vx / m) * 7, Y(y) - (vy / m) * 7, X(x) + (vx / m) * 7, Y(y) + (vy / m) * 7, 'rgba(159,192,240,.45)', 1.2, 5);
-    }
+    label(ctx, 'más presas →', pr, pb + 34, 'right', 12, COLORS[0]); label(ctx, 'más depredadores ↑', pl + 6, pt - 14, 'left', 12, COLORS[4]);
     // isoclinas
     ctx.setLineDash([6, 5]); ctx.lineWidth = 1.4; ctx.strokeStyle = COLORS[0]; ctx.beginPath(); ctx.moveTo(X(xs), pt); ctx.lineTo(X(xs), pb); ctx.stroke();
     ctx.strokeStyle = COLORS[4]; ctx.beginPath(); ctx.moveTo(pl, Y(ys)); ctx.lineTo(pr, Y(ys)); ctx.stroke(); ctx.setLineDash([]);
-    mono(ctx, `x* = ${n(xs, 0)}`, X(xs) + 5, pt + 10, 'left', 11, COLORS[0]); mono(ctx, `y* = ${n(ys, 0)}`, pr - 4, Y(ys) - 6, 'right', 11, COLORS[4]);
+    mono(ctx, `equilibrio: ${n(xs, 0)} presas`, X(xs) + 5, pt + 10, 'left', 11, COLORS[0]); mono(ctx, `equilibrio: ${n(ys, 0)} depredadores`, pr - 4, Y(ys) - 6, 'right', 11, COLORS[4]);
     hand(ctx, 'mucha presa,', X(xs) + (pr - X(xs)) / 2, Y(ys) + (pb - Y(ys)) / 2 - 4, 'center', 15, MUT); hand(ctx, 'pocos depredadores: todo crece', X(xs) + (pr - X(xs)) / 2, Y(ys) + (pb - Y(ys)) / 2 + 12, 'center', 15, MUT);
     hand(ctx, 'muchos depredadores:', X(xs) + (pr - X(xs)) / 2, pt + 40, 'center', 15, MUT); hand(ctx, 'caen las presas', X(xs) + (pr - X(xs)) / 2, pt + 56, 'center', 15, MUT);
     hand(ctx, 'poca presa:', pl + (X(xs) - pl) / 2, pt + 40, 'center', 15, MUT); hand(ctx, 'caen los depredadores', pl + (X(xs) - pl) / 2, pt + 56, 'center', 15, MUT);
@@ -114,7 +109,7 @@ export const lotkaExtra: Extra<LVState> = {
     ctx.fillStyle = COLORS[2]; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(xs), Y(ys), 5.5, 0, 7); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = PEN; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.beginPath(); traj.forEach((t, i) => (i ? ctx.lineTo(X(t.x), Y(t.y)) : ctx.moveTo(X(t.x), Y(t.y)))); ctx.stroke();
     ctx.fillStyle = PEN; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(X(s.x), Y(s.y), 7, 0, 7); ctx.fill(); ctx.stroke();
-    hand(ctx, 'plano de fases', pl + 8, pt + 4, 'left', 18, INK);
+    hand(ctx, 'presas contra depredadores', pr, pt - 14, 'right', 18, INK);
     // series en el tiempo
     const tl = 500, tr = w - 20, tt = pt, tb = pb, Tm = 40, Ym = Math.max(ymax, ...traj.map((t) => t.x * 1.05));
     const TX = (t: number) => tl + (t / Tm) * (tr - tl), TY = (v: number) => tb - (v / Ym) * (tb - tt);
@@ -125,6 +120,6 @@ export const lotkaExtra: Extra<LVState> = {
     line('x', COLORS[0]); line('y', COLORS[4]);
     ctx.setLineDash([3, 4]); ctx.strokeStyle = MUT; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(TX(s.t), tt); ctx.lineTo(TX(s.t), tb); ctx.stroke(); ctx.setLineDash([]);
     hand(ctx, 'presas', tr - 4, tt + 6, 'right', 18, COLORS[0]); hand(ctx, 'depredadores', tr - 4, tt + 26, 'right', 18, COLORS[4]);
-    mono(ctx, `t = ${n(s.t, 1)}   presas ${n(s.x, 1)}   depredadores ${n(s.y, 1)}`, pl, h - 10, 'left', 12, INK);
+    mono(ctx, `tiempo ${n(s.t, 1)}   ·   presas ${n(s.x, 0)}   ·   depredadores ${n(s.y, 0)}`, pl, h - 10, 'left', 12, INK);
   },
 };

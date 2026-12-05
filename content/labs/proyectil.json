@@ -22,7 +22,7 @@
    "paso": 0.5,
    "def": 20,
    "unidad": "m/s",
-   "hint": "Rapidez con la que sale el proyectil. Si la duplicas, el alcance se cuadruplica."
+   "hint": "Qué tan rápido sale el balón. Si la duplicas, cae cuatro veces más lejos."
   },
   {
    "key": "theta",
@@ -33,7 +33,7 @@
    "paso": 1,
    "def": 45,
    "unidad": "°",
-   "hint": "Ángulo sobre el piso: 0° es horizontal y 90° es vertical."
+   "hint": "Qué tan inclinado lo lanzas: 0° es a ras del piso y 90° es derecho hacia arriba."
   },
   {
    "key": "g",
@@ -46,7 +46,7 @@
     },
     {
      "v": 10,
-     "l": "Modo examen ICFES (10)"
+     "l": "Como en el examen (10)"
     },
     {
      "v": 1.62,
@@ -54,14 +54,14 @@
     }
    ],
    "def": 9.8,
-   "hint": "Aceleración hacia abajo que impone la gravedad. Elige otro lugar y mira qué cambia."
+   "hint": "Qué tan fuerte jala la gravedad hacia abajo. Cambia de lugar y mira qué pasa."
   },
   {
    "key": "drag",
    "label": "Resistencia del aire",
    "tipo": "toggle",
    "def": false,
-   "hint": "Añade una fuerza del aire que se opone al movimiento y crece con el cuadrado de la rapidez."
+   "hint": "El aire frena el balón, y lo frena más entre más rápido va."
   }
  ],
  "derivadas": {
@@ -109,19 +109,19 @@
    "id": "xt",
    "x": "t",
    "y": "x",
-   "titulo": "x (m) vs t (s)"
+   "titulo": "Distancia recorrida con el tiempo"
   },
   {
    "id": "yt",
    "x": "t",
    "y": "y",
-   "titulo": "y (m) vs t (s)"
+   "titulo": "Altura con el tiempo"
   },
   {
    "id": "vt",
    "x": "t",
    "y": "vy",
-   "titulo": "vy (m/s) vs t (s)"
+   "titulo": "Rapidez hacia arriba o abajo con el tiempo"
   }
  ],
  "etiquetasMedidas": {
@@ -134,11 +134,11 @@
   "altura_max",
   "t_vuelo"
  ],
- "descripcion": "Alcance #{m.alcance|1} m, altura máxima #{m.altura_max|1} m, tiempo de vuelo #{m.t_vuelo|2} s",
+ "descripcion": "Cae a #{m.alcance|1} m, sube hasta #{m.altura_max|1} m y dura #{m.t_vuelo|2} s en el aire",
  "retos": [
   {
    "id": "ch1",
-   "texto": "Con v₀ = 20 m/s y g = 9,8 m/s², ajusta el ángulo para que el proyectil llegue a 40 m (±0,5).",
+   "texto": "Lanzando a 20 m/s en la Tierra, busca un ángulo con el que el balón caiga a 40 m.",
    "fijos": {
     "v0": 20,
     "g": 9.8,
@@ -151,11 +151,11 @@
      "tol": 0.5
     }
    ],
-   "pista": "Hay dos ángulos posibles: complementarios."
+   "pista": "Hay dos ángulos que sirven, y suman 90°."
   },
   {
    "id": "ch2",
-   "texto": "Con v₀ = 20 m/s y g = 9,8, encuentra el ángulo de máximo alcance.",
+   "texto": "Lanzando a 20 m/s en la Tierra, encuentra el ángulo con el que cae más lejos.",
    "fijos": {
     "v0": 20,
     "g": 9.8,
@@ -168,7 +168,7 @@
      "tol": 0.1
     }
    ],
-   "pista": "Piensa en sen(2θ)."
+   "pista": "Prueba ángulos entre 30° y 60°."
   }
  ],
  "escena": {
@@ -199,8 +199,8 @@
    },
    {
     "t": "ejes",
-    "xl": "x (m)",
-    "yl": "y (m)"
+    "xl": "distancia (m)",
+    "yl": "altura (m)"
    },
    {
     "t": "funcion",
@@ -245,7 +245,7 @@
     "px": true,
     "x": "X(0)+48",
     "y": "Y(0)-8",
-    "txt": "θ = #{theta|0}°",
+    "txt": "ángulo #{theta|0}°",
     "fuente": "mono",
     "tam": 12
    },
@@ -286,7 +286,7 @@
     "y0": 0,
     "x1": "atmax('x','y')",
     "y1": "colmax('y')",
-    "txt": "H = #{colmax('y')} m",
+    "txt": "sube #{colmax('y')} m",
     "off": -30,
     "color": 4
    },
@@ -297,7 +297,7 @@
     "y": "colmax('y')",
     "dx": 20,
     "dy": 26,
-    "txt": "aquí vy = 0",
+    "txt": "punto más alto",
     "color": "pluma"
    },
    {
@@ -307,7 +307,7 @@
     "y0": 0,
     "x1": "x",
     "y1": 0,
-    "txt": "R = #{x} m",
+    "txt": "cae a #{x} m",
     "off": 50,
     "color": 2
    },
@@ -318,7 +318,7 @@
     "y": 0,
     "dx": -14,
     "dy": 40,
-    "txt": "impacto",
+    "txt": "toca el piso",
     "color": "pluma"
    },
    {
@@ -341,7 +341,7 @@
     "px": true,
     "x": "X(x)",
     "y": "gy+36",
-    "txt": "x = #{x|1}",
+    "txt": "#{x|1} m",
     "fuente": "mono",
     "tam": 11,
     "align": "center"
@@ -380,7 +380,7 @@
     "px": true,
     "x": "X(x)+vx*2.4+6",
     "y": "Y(y)+14",
-    "txt": "vx #{vx|1}",
+    "txt": "adelante #{vx|1}",
     "fuente": "mono",
     "tam": 11,
     "color": 2
@@ -391,7 +391,7 @@
     "px": true,
     "x": "X(x)+8",
     "y": "Y(y)-vy*2.4-2",
-    "txt": "vy #{vy|1}",
+    "txt": "#{si(vy>=0, 'sube', 'baja')} #{abs(vy)|1}",
     "fuente": "mono",
     "tam": 11,
     "color": 3
@@ -420,7 +420,7 @@
     "px": true,
     "x": "w-184",
     "y": 28,
-    "txt": "vx: horizontal, constante",
+    "txt": "hacia adelante: no cambia",
     "tam": 11
    },
    {
@@ -439,7 +439,7 @@
     "px": true,
     "x": "w-184",
     "y": 46,
-    "txt": "vy: vertical, cambia",
+    "txt": "arriba o abajo: cambia",
     "tam": 11
    },
    {
@@ -458,7 +458,7 @@
     "px": true,
     "x": "w-184",
     "y": 64,
-    "txt": "v: velocidad total",
+    "txt": "hacia dónde va el balón",
     "tam": 11
    },
    {
@@ -466,7 +466,7 @@
     "px": true,
     "x": "izq+8",
     "y": "arriba+14",
-    "txt": "t = #{t} s",
+    "txt": "tiempo #{t} s",
     "fuente": "mono",
     "tam": 14
    }
@@ -595,7 +595,7 @@
   {
    "id": "tirolibre",
    "label": "Tiro libre de fútbol",
-   "desc": "Un balón pateado desde el piso a $25\\,\\text{m/s}$ y $20°$ cae a unos 41 m si no hubiera aire. Activa la resistencia y compara.",
+   "desc": "Un balón pateado a 25 m/s y 20° caería a unos 41 m si no hubiera aire. Activa el aire y compara.",
    "params": {
     "v0": 25,
     "theta": 20,
@@ -606,7 +606,7 @@
   {
    "id": "examen",
    "label": "Con g = 10 (examen)",
-   "desc": "Números cómodos como los de una prueba: $v_0=20\\,\\text{m/s}$, $30°$ y $g=10$. Salen $R=34{,}6$ m, $H=5$ m y $t_v=2$ s.",
+   "desc": "Números cómodos como los de una prueba: 20 m/s, 30° y gravedad 10. Cae a 34,6 m, sube 5 m y dura 2 s en el aire.",
    "params": {
     "v0": 20,
     "theta": 30,
@@ -628,7 +628,7 @@
   {
    "id": "aire",
    "label": "Con aire",
-   "desc": "A $40\\,\\text{m/s}$ la resistencia del aire pesa mucho: la parábola ideal (línea punteada) queda muy por encima de la trayectoria real.",
+   "desc": "A 40 m/s el aire frena mucho: la curva sin aire (línea punteada) queda muy por encima del camino real.",
    "params": {
     "v0": 40,
     "theta": 45,
@@ -639,7 +639,7 @@
   {
    "id": "salto",
    "label": "Salto de longitud",
-   "desc": "Un saltador despega a unos $9\\,\\text{m/s}$ con unos $20°$. El modelo da 5,3 m; las marcas reales son mayores porque el cuerpo sale y cae a alturas distintas. Es un buen ejemplo de los límites de un modelo.",
+   "desc": "Un saltador despega a unos 9 m/s con unos 20°. Aquí da 5,3 m; en la vida real saltan más porque el cuerpo no despega ni cae desde el piso. Un modelo nunca es exacto.",
    "params": {
     "v0": 9,
     "theta": 20,
@@ -661,19 +661,19 @@
    "cambio": {
     "theta": 60
    },
-   "pregunta": "Con $45°$ el proyectil llega a 40,8 m. Si subes el ángulo a $60°$ (sube más), ¿qué pasa con el alcance?",
+   "pregunta": "A 45° el balón cae a 40,8 m. Si lo lanzas más inclinado, a 60° (sube más), ¿qué pasa con lo lejos que cae?",
    "opciones": [
     "Aumenta, porque sube más",
     "Disminuye",
     "Se queda igual"
    ],
    "correcta": 1,
-   "explicacion": "Disminuye a 35,4 m. Con $60°$ sube más pero avanza menos. Lo que cuenta es $\\sin2\\theta$, y $\\sin120°<\\sin90°$.",
+   "explicacion": "Cae más cerca: a 35,4 m. A 60° gasta más impulso subiendo y le queda menos para avanzar. Para llegar lo más lejos posible, 45° es el ángulo justo.",
    "verifica": "despues.alcance < antes.alcance && cerca(despues.alcance, 35.35, 0.3)"
   },
   {
    "id": "compl",
-   "titulo": "Ángulos complementarios",
+   "titulo": "Dos ángulos que caen igual",
    "setup": {
     "v0": 20,
     "theta": 30,
@@ -683,14 +683,14 @@
    "cambio": {
     "theta": 60
    },
-   "pregunta": "Con $30°$ el proyectil cae a 35,4 m. ¿Qué ocurre si lanzas a $60°$ con la misma rapidez?",
+   "pregunta": "A 30° el balón cae a 35,4 m. ¿Qué pasa si lo lanzas a 60° con la misma rapidez?",
    "opciones": [
     "Cae en el mismo punto, pero tarda más",
     "Cae más lejos",
     "Cae más cerca"
    ],
    "correcta": 0,
-   "explicacion": "$\\theta$ y $90°-\\theta$ tienen el mismo $\\sin2\\theta$, así que el alcance coincide. A $60°$ el vuelo es más alto y dura más: 3,5 s frente a 2,0 s.",
+   "explicacion": "Cae en el mismo sitio. Dos ángulos que suman 90° (30° y 60°, 20° y 70°) llegan igual de lejos. A 60° sube más alto y dura más en el aire: 3,5 s frente a 2 s.",
    "verifica": "cerca(despues.alcance, antes.alcance, 0.2) && despues.t_vuelo > antes.t_vuelo"
   },
   {
@@ -705,7 +705,7 @@
    "cambio": {
     "g": 1.62
    },
-   "pregunta": "El mismo lanzamiento (20 m/s, 45°) llega a 40,8 m en la Tierra. En la Luna ($g=1{,}62$), el alcance será aproximadamente...",
+   "pregunta": "El mismo lanzamiento (20 m/s, 45°) llega a 40,8 m en la Tierra. En la Luna la gravedad es unas 6 veces más débil. ¿Qué tan lejos llega allá?",
    "opciones": [
     "El doble",
     "Seis veces mayor",
@@ -713,7 +713,7 @@
     "36 veces mayor"
    ],
    "correcta": 1,
-   "explicacion": "El alcance es inversamente proporcional a $g$: $9{,}8/1{,}62\\approx6$. Llega a unos 247 m.",
+   "explicacion": "Unas 6 veces más lejos, a unos 247 m. Con la gravedad 6 veces más débil, tarda 6 veces más en caer y sigue avanzando todo ese tiempo.",
    "verifica": "cerca(despues.alcance / antes.alcance, 6.05, 0.1)"
   },
   {
@@ -728,7 +728,7 @@
    "cambio": {
     "v0": 20
    },
-   "pregunta": "Pasas de $10$ a $20\\,\\text{m/s}$ con el mismo ángulo. El alcance se multiplica por...",
+   "pregunta": "Lo lanzas el doble de rápido (de 10 a 20 m/s) con el mismo ángulo. Lo lejos que cae se multiplica por...",
    "opciones": [
     "2",
     "3",
@@ -736,7 +736,7 @@
     "8"
    ],
    "correcta": 2,
-   "explicacion": "El alcance depende de $v_0^2$: al duplicar $v_0$ se cuadruplica (10,2 → 40,8 m). El tiempo de vuelo, en cambio, solo se duplica.",
+   "explicacion": "Por 4 (de 10,2 a 40,8 m). Al ir el doble de rápido avanza el doble cada segundo y, además, dura el doble en el aire: 2 × 2 = 4.",
    "verifica": "cerca(despues.alcance / antes.alcance, 4, 0.05) && cerca(despues.t_vuelo / antes.t_vuelo, 2, 0.05)"
   },
   {
@@ -751,14 +751,14 @@
    "cambio": {
     "drag": true
    },
-   "pregunta": "Activas la resistencia del aire en un lanzamiento de $30\\,\\text{m/s}$ a $45°$. El alcance...",
+   "pregunta": "Activas el aire en un lanzamiento de 30 m/s a 45°. Lo lejos que cae...",
    "opciones": [
     "Aumenta",
     "Disminuye mucho",
     "Casi no cambia"
    ],
    "correcta": 1,
-   "explicacion": "Disminuye mucho. La fuerza del aire se opone al movimiento y crece con $v^2$. La trayectoria deja de ser simétrica: baja más inclinada de lo que sube.",
+   "explicacion": "Disminuye mucho. El aire empuja en contra del balón, y entre más rápido va, más lo frena. Por eso la curva ya no es pareja: baja más empinada de lo que sube.",
    "verifica": "despues.alcance < 0.8 * antes.alcance"
   }
  ],
@@ -813,25 +813,25 @@
   [
    {
     "si": "theta>=89",
-    "txt": "A $90°$ el proyectil solo sube y baja: no avanza nada."
+    "txt": "Lanzado derecho hacia arriba: sube y baja en el mismo sitio, no avanza nada."
    },
    {
     "si": "theta<=1",
-    "txt": "A $0°$ sale horizontal desde el piso: no alcanza a subir."
+    "txt": "Sale a ras del piso: no alcanza a subir."
    },
    {
     "si": "cerca(theta,45,1)",
-    "txt": "Con $\\theta\\approx45°$ el alcance es el máximo posible para esta rapidez: #{v0*v0/g} m."
+    "txt": "A 45° cae lo más lejos posible con esta rapidez: #{v0*v0/g} m."
    },
    {
     "si": "verdadero",
-    "txt": "Con $#{theta|0}°$ llega a #{Ralc} m. Con $#{90-theta|0}°$ (su complementario) llegaría al mismo punto."
+    "txt": "A #{theta|0}° cae a #{Ralc} m. A #{90-theta|0}° caería en el mismo sitio, pero subiendo #{si(theta<45, 'más alto', 'menos')}."
    }
   ],
   [
    {
     "si": "drag",
-    "txt": "El aire hace que la trayectoria real quede por debajo de la ideal (línea punteada)."
+    "txt": "El aire lo frena: el camino real queda por debajo de la curva sin aire (línea punteada)."
    }
   ]
  ]
