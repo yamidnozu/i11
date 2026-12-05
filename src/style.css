@@ -988,18 +988,18 @@ html[data-paleta="grafito"][data-theme="oscuro"]{--acc:#A8B4BF;--acc2:#CBD3DA;--
 .qfuente{margin:8px 0 0;font-size:.78rem;opacity:.7}
 /* v49 · mapa y migas */
 .crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;font-size:.84rem;color:var(--muted,#667)}
-.crumb a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line2)}.crumb a:hover{color:var(--accent,inherit)}.crumb b{color:var(--text,inherit);font-weight:600}
+.crumb a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line2)}.crumb a:hover{color:var(--acc)}.crumb b{color:var(--text,inherit);font-weight:600}
 body.foco .crumb{display:none}
 .quiero{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
 .quiero a{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;text-decoration:none;color:inherit;background:var(--bg2,transparent)}
-.quiero a:hover{border-color:var(--accent,currentColor)}.quiero a span:nth-child(2){flex:1}.quiero .go{font-style:normal;opacity:.6}
+.quiero a:hover{border-color:var(--acc)}.quiero a span:nth-child(2){flex:1}.quiero .go{font-style:normal;opacity:.6}
 .ruta{list-style:none;margin:0 0 24px;padding:0 0 0 6px;position:relative}
 .ruta::before{content:"";position:absolute;left:21px;top:14px;bottom:30px;width:2px;background:var(--line2)}
 .ruta .rta{display:flex;gap:14px;padding:0 0 18px;position:relative}
 .ruta .pt{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent,#0E5A6B);color:#fff;font-weight:700;z-index:1}
 .ruta .libre .pt{background:var(--bg,#fff);border:2px solid var(--line2);width:28px;height:28px;flex-basis:28px;margin:2px}
 .ruta .ec{flex:1;padding:12px 14px;border:1px solid var(--line2);border-radius:12px}
-.ruta .aqui .ec{border-color:var(--accent,currentColor);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#0E5A6B) 25%,transparent)}
+.ruta .aqui .ec{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#0E5A6B) 25%,transparent)}
 .ruta h3{display:flex;gap:8px;align-items:center;margin:0 0 4px;font-size:1.05rem}.ruta p{margin:0 0 10px;opacity:.85}
 @media(max-width:560px){.quiero{grid-template-columns:1fr}}
 
@@ -1063,3 +1063,19 @@ details.labsec>summary{cursor:pointer;font-weight:600;min-height:44px;display:fl
 .guia .fine{margin:0 0 .6rem}
 .lab-side details.labsec>.pane{padding:.2rem 0 .8rem}
 .guia-modo{margin-top:.8rem}
+
+/* Recorrido guiado */
+.guia-prog{display:flex;gap:6px;margin:.35rem 0 .2rem}
+.guia-prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.guia-prog i.on{background:var(--acc);opacity:.55}
+.guia-prog i.cur{background:var(--acc)}
+.guia .opts{margin:.6rem 0}
+.guia .verdict{font-weight:600;margin:.6rem 0 .2rem}
+.guia .verdict.ok{color:var(--ok)}.guia .verdict.bad{color:var(--bad)}
+.guia .row{margin-top:.6rem;gap:.5rem;flex-wrap:wrap}
+.linkbtn{background:none;border:0;padding:.4rem 0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;min-height:44px}
+.guia-saltar{display:block;margin-top:.4rem;font-size:.9em}
+
+.guia-meta{border-left:3px solid var(--acc);padding:.3rem 0 .3rem .8rem;margin:.7rem 0}
+.guia-meta.ok{border-color:var(--ok)}
+.guia-meta p{margin:.15rem 0}

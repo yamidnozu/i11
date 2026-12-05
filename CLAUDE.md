@@ -39,7 +39,7 @@ $env:VITE_FREE_MODE = '1'; $env:VITE_ICFES = '1'; npm run dev
 
 - `VITE_FREE_MODE=1`: desbloquea las paletas.
 - `VITE_ICFES=1`: incluye el contenido oficial. **Solo para uso local** (ver Licencia).
-- Pruebas: 195 sin contenido ICFES, 812 con él (`$env:VITE_ICFES='1'; npx vitest run`).
+- Pruebas: 206 sin contenido ICFES, 823 con él (`$env:VITE_ICFES='1'; npx vitest run`).
 - `npm run validar`: revisa el contenido. `npm run build`: compila a `dist/`.
 - Vista previa en la app de escritorio: configuración `saber11` en `.claude/launch.json` (local, sin versionar, puerto 5173, activa ambas variables).
 - `npm run gen` y `npm run queue` no funcionan: `tools/generate/` está vacío.
@@ -55,6 +55,7 @@ $env:VITE_FREE_MODE = '1'; $env:VITE_ICFES = '1'; npm run dev
 | `src/state/store.ts` | Estado local (`saber11.v1`), dificultad por nivel, sincronización |
 | `src/core/`, `src/sims/`, `src/learn/` | Motor de laboratorios, 11 simuladores y su parte pedagógica |
 | `src/lab/` | Laboratorios definidos 100 % en JSON |
+| `content/guias/` | Guiones del recorrido guiado de cada laboratorio (formato en `content/README.md`) |
 | `src/math/`, `src/render/` | Cálculo (parser seguro, fracciones, RK4) y gráficas |
 | `functions/` | API: `entitlement`, `progress`, `pay/{checkout,status,webhook}` |
 | `content/` | Todo el contenido en JSON; formato en `content/README.md` |
@@ -87,7 +88,7 @@ Rutas principales: `#/`, `#/aprender`, `#/unidad/<id>`, `#/practicar`, `#/diag`,
 - `src/adaptive/areas.ts` está marcado como solo lectura en este equipo. Para editarlo hay que quitar la marca y volver a ponerla.
 - `docs/CONTEXTO.md`, `README.md` e `informe_icfes.md` tienen cifras antiguas (pruebas, hojas "revisadas"). Ante una diferencia, mide en el código.
 - `saber11-repo.tar.gz` en la raíz está sin versionar; no lo incluyas en commits.
-- Push: la cuenta activa de `gh` en este equipo no tiene escritura en el repositorio (error 403). Funciona con la cuenta dueña (`yamidnozu`); **pide permiso antes de cambiar de cuenta** y restaura la anterior.
+- GitHub: en este proyecto se sube **siempre con la cuenta `yamidnozu` (yamidnozu@gmail.com)**, nunca con `eynoguer_cib`. La configuración local del repositorio (`credential.https://github.com.helper`, que pide el token a `gh auth token --user yamidnozu`) lo hace sola: basta `git push`, sin cambiar la cuenta activa de `gh`. Para comandos `gh` (PR, issues) usa `GH_TOKEN=$(gh auth token --user yamidnozu)`.
 
 ## Licencia ICFES
 

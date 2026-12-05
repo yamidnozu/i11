@@ -1,0 +1,53 @@
+{
+  "sim": "fis.ohm",
+  "pregunta": "¿Cómo se reparten el voltaje y la corriente en un circuito con una resistencia en serie y dos en paralelo?",
+  "claves": ["V", "R1"],
+  "pasos": [
+    {
+      "id": "voltaje",
+      "titulo": "Más voltaje, más corriente",
+      "pregunta": "Con 12 V la corriente total es 3 A. Si subes la fuente a 24 V sin cambiar las resistencias, ¿qué pasa con la corriente total?",
+      "setup": { "V": 12, "R1": 2, "R2": 6, "R3": 3 },
+      "prediccion": { "opciones": ["Se duplica: 6 A", "Se reduce a la mitad: 1,5 A", "Queda en 3 A"], "correcta": 0 },
+      "cambio": { "V": 24 },
+      "explicacion": "Es la ley de Ohm: $I = \\frac{V}{R}$. Las resistencias no cambiaron (4 Ω en total), así que si el voltaje se duplica, la corriente también: $\\frac{24}{4} = 6$ A."
+    },
+    {
+      "id": "paralelo",
+      "titulo": "En paralelo, menos que la menor",
+      "pregunta": "R2 = 6 Ω y R3 = 3 Ω están en paralelo. ¿Cuánto vale la resistencia equivalente de esa rama?",
+      "setup": { "V": 12, "R1": 2, "R2": 6, "R3": 3 },
+      "prediccion": { "opciones": ["9 Ω, la suma", "4,5 Ω, el promedio", "2 Ω, menos que la menor"], "correcta": 2 },
+      "controles": ["R3"],
+      "meta": {
+        "texto": "Mueve **R3** hasta que la resistencia en paralelo sea **3 Ω**.",
+        "checks": [{ "measure": "R_paralelo", "target": 3, "tol": 0.05 }],
+        "solucion": { "R3": 6 }
+      },
+      "pista": "Cuando las dos resistencias en paralelo son iguales, la equivalente es la mitad de una de ellas.",
+      "explicacion": "En paralelo la corriente tiene dos caminos, así que pasa más fácil: $\\frac{1}{R_p} = \\frac{1}{R_2} + \\frac{1}{R_3}$. Con 6 Ω y 3 Ω da 2 Ω. Con dos iguales de 6 Ω da 3 Ω, la mitad."
+    },
+    {
+      "id": "divisor",
+      "titulo": "Quién se queda con el voltaje",
+      "pregunta": "R1 (2 Ω) y la rama paralela (2 Ω) están en serie, así que se reparten los 12 V por partes iguales: 6 V cada una.",
+      "setup": { "V": 12, "R1": 2, "R2": 6, "R3": 3 },
+      "controles": ["R1"],
+      "meta": {
+        "texto": "Ajusta **R1** para que la rama paralela reciba **8 V**.",
+        "checks": [{ "measure": "V_paralelo", "target": 8, "tol": 0.1 }],
+        "solucion": { "R1": 1 }
+      },
+      "pista": "En serie, cada resistencia se queda con un voltaje proporcional a su tamaño. Para que la rama de 2 Ω se quede con 8 de 12 V, R1 debe quedarse con 4 V.",
+      "explicacion": "En serie la corriente es la misma y el voltaje se reparte en proporción a cada resistencia: $V_p = V \\cdot \\frac{R_p}{R_1 + R_p} = 12 \\cdot \\frac{2}{1 + 2} = 8$ V. La resistencia más grande se queda con más voltaje."
+    },
+    {
+      "id": "corriente",
+      "titulo": "Por dónde pasa más corriente",
+      "pregunta": "En la rama paralela, R2 = 6 Ω y R3 = 3 Ω tienen el mismo voltaje. ¿Por cuál pasa más corriente?",
+      "setup": { "V": 12, "R1": 2, "R2": 6, "R3": 3 },
+      "prediccion": { "opciones": ["Por R2, porque es más grande", "Por R3, porque opone menos resistencia", "Por las dos igual"], "correcta": 1 },
+      "explicacion": "Las dos tienen 6 V. Por R3 pasan $\\frac{6}{3} = 2$ A y por R2 solo $\\frac{6}{6} = 1$ A. La corriente prefiere el camino de **menor** resistencia, pero no lo toma completo: se reparte."
+    }
+  ]
+}

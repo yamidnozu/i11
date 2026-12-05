@@ -3,7 +3,7 @@ import { rich, tex } from '../ui/tex';
 import { ico } from '../ui/icons';
 import { drawSeries, COLORS } from '../render/plot';
 import { defaults, runHeadless } from './thumb';
-import type { Challenge, Experiment, M, ParamDef, ParamValue, Params, Preset, SimConfig } from './types';
+import type { Challenge, Experiment, GuiaPaso, M, ParamDef, ParamValue, Params, Preset, SimConfig } from './types';
 
 export interface MountOpts {
   preset?: Params;
@@ -47,7 +47,18 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
   let guiado = !!opts.guiado && !challenge;
   const sliders = cfg.params.filter((d) => d.type === 'slider');
   const claves = cfg.guia?.claves ?? (sliders.length ? sliders : cfg.params).slice(0, 2).map((d) => d.key);
-  const esClave = (d: ParamDef) => guiado && claves.includes(d.key);
+  // Recorrido: el guion del laboratorio (`guia.pasos`) o, si no tiene, sus experimentos uno tras otro.
+  type Paso = GuiaPaso & { exp?: Experiment };
+  const pasos: Paso[] = cfg.guia?.pasos?.length ? cfg.guia.pasos : (cfg.experiments ?? []).map((e) => ({ id: e.id, titulo: e.titulo, pregunta: e.pregunta, setup: e.setup, prediccion: { opciones: e.opciones, correcta: e.correcta }, cambio: e.cambio, explicacion: e.explicacion, exp: e }));
+  const guiaKey = `saber11.guia.${cfg.id}`;
+  let paso = Math.min(Math.max(0, Math.floor(+(lsGet(guiaKey) ?? 0) || 0)), pasos.length);
+  let resp: number | undefined;
+  let logrado = false, verPista = false, revelado = false;
+  const enRecorrido = () => guiado && paso < pasos.length;
+  /** Fase del paso actual: predecir → meta (mover controles hasta lograrla) → entender. */
+  const fase = (): 'predecir' | 'meta' | 'entender' => { const P = pasos[paso]; return P.prediccion && resp === undefined ? 'predecir' : P.meta && !logrado ? 'meta' : 'entender'; };
+  const esClave = (d: ParamDef) => guiado && (enRecorrido() ? fase() === 'meta' && !!pasos[paso].controles?.includes(d.key) : claves.includes(d.key));
+  if (enRecorrido()) { Object.assign(params, defaults(cfg), pasos[paso].setup ?? {}); state = cfg.logic.init(params); traj = [state]; }
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const { width: W, height: H } = cfg.render;
@@ -201,6 +212,7 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
   function refreshAll() {
     computeMeasures(); updateReadouts(); updateInsight(); renderTable();
     if (visible('paso')) renderSolution();
+    revisarMeta();
     draw(); drawGraphs();
     if (finished && cfg.describe) status.textContent = cfg.describe(measures, params);
   }
@@ -374,7 +386,7 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
   const side = h('aside', { class: 'lab-side' });
   const datos = h('details', { class: 'labsec' }, h('summary', {}, 'Ver datos y gráficas'));
   const SECS: { id: string; t: string }[] = [
-    { id: 'exp', t: 'Predice y comprueba' },
+    { id: 'exp', t: 'Todos los experimentos' },
     { id: 'idea', t: 'Entender la idea y la fórmula' },
     { id: 'paso', t: 'Resolver paso a paso con tus valores' },
     { id: 'controles', t: 'Más controles y casos típicos' },
@@ -395,6 +407,64 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
     if (!d) return 'Mueve los controles y observa qué cambia.';
     return med ? `¿Qué pasa con «${quitar(med)}» si cambias «${quitar(d.label)}»?` : `¿Qué cambia en el escenario si mueves «${quitar(d.label)}»?`;
   }
+  const guiaBox = h('section', { class: 'guia', 'aria-live': 'polite' });
+  const aplicar = (P: Paso, conCambio: boolean) => { Object.assign(params, defaults(cfg), P.setup ?? {}, conCambio ? P.cambio ?? {} : {}); challenge = undefined; buildControls(); onParams(); };
+  const irPaso = (n: number) => {
+    paso = Math.min(n, pasos.length); resp = undefined; logrado = false; verPista = false; revelado = false; lsSet(guiaKey, String(paso));
+    if (paso < pasos.length) aplicar(pasos[paso], false); else buildControls();
+    renderGuia(); guiaBox.querySelector<HTMLElement>('.guia-q')?.focus();
+  };
+  /** Con la simulación terminada, comprueba si la meta del paso se cumple con los valores actuales. */
+  function revisarMeta() {
+    if (!enRecorrido() || fase() !== 'meta' || !finished) return;
+    if (evaluateChallenge({ id: '', prompt: '', checks: pasos[paso].meta!.checks }, measures)) { logrado = true; buildControls(); renderGuia(); }
+  }
+  function renderGuia() {
+    if (!enRecorrido()) {
+      guiaBox.replaceChildren(h('p', { class: 'eyebrow' }, 'Explora'), h('h3', { class: 'guia-q', tabindex: '-1' }, pregunta()),
+        h('p', { class: 'fine' }, 'Mueve estos controles y mira cómo cambian el escenario y las medidas.'), keyBox,
+        ...(pasos.length ? [h('p', { class: 'fine guia-fin' }, `Completaste o saltaste el recorrido de ${pasos.length} ${pasos.length === 1 ? 'paso' : 'pasos'}. `, h('button', { class: 'linkbtn', type: 'button', onclick: () => irPaso(0) }, 'Hacerlo otra vez'))] : []));
+      return;
+    }
+    const P = pasos[paso], k = resp, f = fase(), ultimo = paso === pasos.length - 1;
+    const pred = P.prediccion;
+    const bloquePred = pred ? [
+      ...(k === undefined ? [h('p', { class: 'fine' }, 'Antes de mover nada, predice: ¿qué crees que pasará?')] : []),
+      h('div', { class: 'opts', role: 'radiogroup', 'aria-label': 'Tu predicción' }, ...pred.opciones.map((o, i) =>
+        h('button', { class: 'opt' + (k !== undefined ? (i === pred.correcta ? ' right' : i === k ? ' wrong' : '') : ''), type: 'button', role: 'radio', 'aria-checked': String(i === k), disabled: k !== undefined, onclick: () => predecir(i) }, h('b', {}, 'ABCDEFGH'[i]), h('span', { html: rich(o) })))),
+      ...(k === undefined ? [] : [h('p', { class: 'verdict ' + (k === pred.correcta ? 'ok' : 'bad'), role: 'status' }, k === pred.correcta ? 'Tu predicción fue correcta.' : `No era esa. La respuesta es la ${'ABCDEFGH'[pred.correcta]}.`)]),
+      ...(k !== undefined && P.cambio ? [h('p', { class: 'fine' }, 'El escenario ya muestra el cambio: compáralo con lo que esperabas.')] : []),
+    ] : [];
+    const bloqueMeta = P.meta && f !== 'predecir' ? [
+      h('div', { class: 'guia-meta' + (logrado ? ' ok' : '') }, h('p', { class: 'hand' }, revelado ? 'Así se logra' : logrado ? 'Meta lograda' : 'Tu meta'), h('p', { html: rich(P.meta.texto) }),
+        ...(f === 'meta' && dynamic ? [h('p', { class: 'fine' }, 'Se comprueba sola cuando termina la simulación.')] : [])),
+      ...(f === 'meta' ? [keyBox,
+        h('div', { class: 'row' },
+          ...(P.pista ? [h('button', { class: 'btn sm', type: 'button', onclick: () => { verPista = true; renderGuia(); } }, 'Necesito una pista')] : []),
+          h('button', { class: 'btn sm ghost', type: 'button', onclick: () => { logrado = true; revelado = true; if (P.meta!.solucion) { Object.assign(params, P.meta!.solucion); buildControls(); onParams(); } else buildControls(); renderGuia(); } }, 'Ver cómo se logra')),
+        ...(verPista && P.pista ? [h('p', { class: 'nota', html: rich(P.pista) })] : [])] : []),
+    ] : [];
+    guiaBox.replaceChildren(
+      h('p', { class: 'eyebrow' }, `Recorrido · paso ${paso + 1} de ${pasos.length}`),
+      h('div', { class: 'guia-prog', 'aria-hidden': 'true' }, ...pasos.map((_, i) => h('i', { class: i < paso ? 'on' : i === paso ? 'cur' : '' }))),
+      h('h3', { class: 'guia-q', tabindex: '-1' }, P.titulo),
+      h('p', { html: rich(P.pregunta) }),
+      ...bloquePred, ...bloqueMeta,
+      ...(f === 'entender' ? [
+        h('p', { class: 'expl', html: rich(P.explicacion) }),
+        ...(P.exp ? [compareTable(P.exp)] : []),
+        h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => irPaso(paso + 1) }, ultimo ? 'Terminar el recorrido' : 'Siguiente paso'),
+          h('button', { class: 'btn sm ghost', type: 'button', onclick: () => irPaso(paso) }, 'Repetir este paso')),
+      ] : []),
+      h('button', { class: 'linkbtn guia-saltar', type: 'button', onclick: () => irPaso(pasos.length) }, 'Saltar el recorrido y explorar libre'),
+    );
+  }
+  function predecir(i: number) {
+    const P = pasos[paso]; resp = i;
+    if (P.exp && i === P.prediccion?.correcta) { doneSet.add(P.exp.id); lsSet(doneKey, JSON.stringify([...doneSet])); }
+    if (P.cambio) aplicar(P, true); else buildControls();
+    renderGuia();
+  }
   function layout() {
     cajetin.hidden = guiado;
     const centrales = !guiado || cfg.guia?.graficas || !graphCanvases.length;
@@ -404,15 +474,14 @@ export function mountSim(cfg: SimConfig, root: HTMLElement, opts: MountOpts = {}
       for (const p of Object.values(panes)) { p.hidden = false; p.removeAttribute('role'); }
       for (const [id, d] of Object.entries(secs)) d.replaceChildren(d.firstChild!, panes[id]);
       if (opts.tab && secs[opts.tab]) secs[opts.tab].open = true;
-      side.replaceChildren(
-        h('section', { class: 'guia' }, h('p', { class: 'eyebrow' }, 'Explora'), h('h3', { class: 'guia-q' }, pregunta()),
-          h('p', { class: 'fine' }, 'Mueve estos controles y mira cómo cambian el escenario y las medidas.'), keyBox),
+      renderGuia();
+      side.replaceChildren(guiaBox,
         ...Object.values(secs),
         h('button', { class: 'btn sm ghost guia-modo', type: 'button', onclick: () => { guiado = false; buildControls(); layout(); } }, 'Explorar libremente (todos los controles)'));
     } else {
       for (const p of Object.values(panes)) p.setAttribute('role', 'tabpanel');
       side.replaceChildren(tabsEl, ...Object.values(panes),
-        ...(opts.guiado ? [h('button', { class: 'btn sm ghost guia-modo', type: 'button', onclick: () => { guiado = true; buildControls(); layout(); refreshAll(); } }, 'Volver a la exploración guiada')] : []));
+        ...(opts.guiado ? [h('button', { class: 'btn sm ghost guia-modo', type: 'button', onclick: () => { guiado = true; resp = undefined; logrado = false; verPista = false; if (enRecorrido()) aplicar(pasos[paso], false); else buildControls(); layout(); refreshAll(); } }, 'Volver a la exploración guiada')] : []));
       selectTab(tab);
     }
   }

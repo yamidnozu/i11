@@ -20,6 +20,22 @@ export interface ParamDef {
 
 export interface GraphDef { id: string; x: string; y: string; title: string }
 export interface GoalCheck { measure: string; target: number; tol: number }
+/**
+ * Paso de un recorrido guiado (se escribe en `content/guias/<id del laboratorio>.json`).
+ * Orden: predicción opcional → cambio opcional → meta medible opcional con los controles indicados → explicación.
+ */
+export interface GuiaPaso {
+  id: string;
+  titulo: string;
+  pregunta: string;
+  setup?: Params;
+  prediccion?: { opciones: string[]; correcta: number };
+  cambio?: Params;
+  controles?: string[];
+  meta?: { texto: string; checks: GoalCheck[]; solucion?: Params };
+  pista?: string;
+  explicacion: string;
+}
 export interface Challenge { id: string; prompt: string; fixed?: Params; checks: GoalCheck[]; hint?: string }
 
 /** Contrato de lógica: funciones puras, sin DOM, testeables. */
@@ -107,5 +123,5 @@ export interface SimConfig<S = any> {
   readouts?: string[];
   ambient?: boolean;
   /** Modo guiado: pregunta de exploración, controles clave (por defecto, los dos primeros deslizadores) y si las gráficas son centrales. */
-  guia?: { pregunta?: string; claves?: string[]; graficas?: boolean };
+  guia?: { pregunta?: string; claves?: string[]; graficas?: boolean; pasos?: GuiaPaso[] };
 }

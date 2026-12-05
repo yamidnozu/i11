@@ -1,0 +1,60 @@
+{
+  "sim": "fis.proyectil",
+  "pregunta": "¿Qué controla qué tan lejos llega un balón: la rapidez, el ángulo o la gravedad?",
+  "claves": ["v0", "theta"],
+  "pasos": [
+    {
+      "id": "rapidez",
+      "titulo": "La rapidez pesa doble",
+      "pregunta": "El balón sale a 15 m/s con 45° y cae a unos 23 m. Si lo lanzas al doble de rápido, a 30 m/s, ¿qué pasa con el alcance?",
+      "setup": { "v0": 15, "theta": 45 },
+      "prediccion": { "opciones": ["Se duplica: unos 46 m", "Se cuadruplica: unos 92 m", "Queda casi igual"], "correcta": 1 },
+      "controles": ["v0"],
+      "meta": {
+        "texto": "Ahora compruébalo al revés: mueve la **velocidad inicial** hasta que el alcance llegue a **80 m** (con margen de 2 m).",
+        "checks": [{ "measure": "alcance", "target": 80, "tol": 2 }],
+        "solucion": { "v0": 28 }
+      },
+      "pista": "Con 15 m/s llegas a 23 m. Para casi cuadruplicar la distancia no necesitas cuadruplicar la rapidez: basta con casi duplicarla.",
+      "explicacion": "El alcance depende de la rapidez **al cuadrado**: $R = \\frac{v_0^2 \\sin 2\\theta}{g}$. Duplicar $v_0$ multiplica el alcance por 4. Por eso con 28 m/s, casi el doble de 15, llegas a 80 m, más o menos 3,5 veces más lejos."
+    },
+    {
+      "id": "complementarios",
+      "titulo": "Dos ángulos, un mismo alcance",
+      "pregunta": "A 20 m/s y 30°, el balón cae a 35,3 m. ¿Qué otro ángulo da exactamente el mismo alcance?",
+      "setup": { "v0": 20, "theta": 30 },
+      "prediccion": { "opciones": ["45°", "60°", "90°"], "correcta": 1 },
+      "controles": ["theta"],
+      "meta": {
+        "texto": "Mueve el **ángulo** hasta encontrar el otro lanzamiento que cae a **35,3 m** pero sube mucho más alto.",
+        "checks": [{ "measure": "alcance", "target": 35.3, "tol": 0.5 }, { "measure": "altura_max", "target": 15.3, "tol": 1 }],
+        "solucion": { "theta": 60 }
+      },
+      "pista": "Fíjate en cuánto le falta a 30° para llegar a 45°. Pásate de 45° esa misma cantidad.",
+      "explicacion": "Los ángulos que suman 90° (30° y 60°, 20° y 70°) dan el mismo alcance, porque $\\sin 2\\theta$ vale lo mismo: $\\sin 60° = \\sin 120°$. Lo que cambia es la altura y el tiempo en el aire: a 60° sube tres veces más alto y tarda más en caer."
+    },
+    {
+      "id": "luna",
+      "titulo": "El mismo tiro en la Luna",
+      "pregunta": "Con 20 m/s y 45° el balón cae a 40,8 m en la Tierra. En la Luna la gravedad es unas 6 veces menor. ¿Qué pasa con el alcance?",
+      "setup": { "v0": 20, "theta": 45 },
+      "prediccion": { "opciones": ["Es unas 6 veces mayor", "Es igual, porque la rapidez no cambió", "Es unas 6 veces menor"], "correcta": 0 },
+      "cambio": { "g": 1.62 },
+      "explicacion": "La gravedad está **dividiendo** en la fórmula del alcance. Si $g$ es 6 veces menor, el balón tarda 6 veces más en caer y avanza 6 veces más lejos: unos 247 m. La forma de la curva sigue siendo una parábola."
+    },
+    {
+      "id": "examen",
+      "titulo": "La cuenta del examen",
+      "pregunta": "En el Saber 11 suelen usar $g = 10\\ \\text{m/s}^2$ para que la cuenta salga a mano. A 45°, el alcance es simplemente $R = \\frac{v_0^2}{g}$.",
+      "setup": { "v0": 20, "theta": 45, "g": 10 },
+      "controles": ["v0"],
+      "meta": {
+        "texto": "Calcula primero en tu cabeza qué rapidez da **90 m** con $g = 10$ y 45°. Luego ponla en el control y comprueba.",
+        "checks": [{ "measure": "alcance", "target": 90, "tol": 1.5 }],
+        "solucion": { "v0": 30 }
+      },
+      "pista": "$R = \\frac{v_0^2}{10} = 90$, así que $v_0^2 = 900$.",
+      "explicacion": "$v_0 = \\sqrt{900} = 30$ m/s. Con 45° y $g = 10$, la cuenta del examen es una sola línea. Si te dan otro ángulo, usa $\\sin 2\\theta$: a 30° o 60° vale $\\frac{\\sqrt 3}{2} \\approx 0{,}87$."
+    }
+  ]
+}

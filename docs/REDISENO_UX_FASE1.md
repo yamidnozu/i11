@@ -21,6 +21,8 @@ Rama `rediseno/ux-fase1`, 2026-12-05. Aplica parte de la especificación de redi
 | Celular | Paneles con desplazamiento interno y feedback recortado | Desplazamiento normal; barra de sesión fija arriba; «Siguiente pregunta» fija abajo cuando ya se puede usar; dock oculto durante una sesión |
 | Progreso | Radar, barras y cifras primero; sin recomendación clara | Primero «Lo que más te conviene ahora» con su motivo y botón «Practicar {área}»; por área, puntaje solo con 3 o más respuestas y temas vistos / practicados / dominados sobre el total real; radar, fecha y compartir en secciones desplegables |
 | Laboratorio | Cinco pestañas, todos los controles, gráficas, tabla y cajetín a la vez | Modo guiado: pregunta de exploración, 2 controles clave y secciones «Predice y comprueba», «Entender la idea y la fórmula», «Resolver paso a paso con tus valores», «Más controles y casos típicos» y «Retos»; gráficas y tabla en «Ver datos y gráficas» salvo donde son centrales (Lotka-Volterra); botón para explorar libremente y volver. Los retos dentro de preguntas siguen igual |
+| Recorrido del laboratorio | Experimentos sueltos en una pestaña | En modo guiado, los experimentos del laboratorio forman un recorrido: «paso N de M», predicción antes de ver, el escenario aplica el cambio, tabla antes/después, explicación y «Siguiente paso». Se guarda en `saber11.guia.<id>`; se puede saltar o repetir. Aplica a los 11 laboratorios |
+| Guion de laboratorio | No existía | `content/guias/<id>.json` define pasos con predicción, cambio, controles activos y una **meta medible** que se comprueba sola al terminar la simulación, con pista y «Ver cómo se logra». Escritos: proyectil y Ohm (4 pasos cada uno). `npm run validar` comprueba que cada meta se pueda lograr y no venga lograda |
 | Texto de pago obsoleto | «Contenido de pago… COP 29.900» | Mensaje neutral; el contenido sigue gratis |
 
 El motor (`src/core/engine.ts`, `types.ts`) se editó con permiso del dueño y quedó otra vez de solo lectura. Archivos nuevos: `src/state/diag.ts` (estado del diagnóstico en `saber11.diag`) y `src/ui/contexto.ts` (contexto de tema y siguiente paso).
@@ -61,7 +63,7 @@ PASÓ = comprobado en esta fase. NO VERIFICADO = no se probó o falta trabajo.
 
 ## Pendiente para las siguientes fases
 
-1. Laboratorios: escribir `guia.pregunta` a mano en cada uno (hoy se arma con la etiqueta del control y la primera medida) y marcar `guia.graficas` en MRUA (`src/sims/mrua.ts` es de solo lectura).
+1. Laboratorios: escribir guiones para los 9 laboratorios restantes y adaptar el recorrido al nivel y a los errores del estudiante. También escribir `guia.pregunta` a mano en cada uno (hoy se arma con la etiqueta del control y la primera medida) y marcar `guia.graficas` en MRUA (`src/sims/mrua.ts` es de solo lectura).
 3. Aprender: lista por áreas con búsqueda, en lugar de rejilla de tarjetas (sección 5).
 4. Sistema de diseño: tokens y limpieza de la cascada de `style.css` (sección 11).
 5. Accesibilidad: lector de pantalla, contraste en claro y oscuro con todas las paletas, zoom 200 % y 320 px (sección 12).

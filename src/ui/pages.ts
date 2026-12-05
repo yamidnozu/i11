@@ -14,6 +14,7 @@ import { nivelesPanel } from './niveles';
 import { record, itemOf, summary, load, save, hasAccess, dueCards, syncSoon, day, touch } from '../state/store';
 import { DIAG_MAX, diagEstado, diagIniciar, diagElegida, diagTerminar } from '../state/diag';
 import { temaDe, siguientePaso } from './contexto';
+import { conGuia } from '../content/guias';
 import { estado } from './ruta';
 import { unidadesDe } from '../content/unidades';
 import { listSims, getSim } from '../core/registry';
@@ -122,7 +123,7 @@ export function simPage(id: string): HTMLElement {
       h('div', { class: 'meta' }, u ? h('span', { class: 'tag', style: 'margin:0' }, `Paso del tema: ${u.titulo}`) : h('span', { class: 'sheetno' }, `Laboratorio ${sheetNo(s)}`), h('span', { class: 'tag', style: 'margin:0' }, grupo(s)), dots(s.nivel), h('span', {}, `~${s.tiempoMin} min`))),
     host, pie);
   touch('sim:' + s.id);
-  mountSim(s, host, { sheet: sheetNo(s), guiado: true });
+  mountSim(conGuia(s), host, { sheet: sheetNo(s), guiado: true });
   return page;
 }
 
@@ -137,7 +138,7 @@ export function lessons(id?: string): HTMLElement {
     // Si el tema ya tiene su propio paso de laboratorio, no se repite aquí: el botón final lleva a él.
     const labPropio = !!sig && sig.href.startsWith('#/sim/') && l.sim?.id === u?.sim;
     const host = h('div');
-    if (l.sim && !labPropio) { const s = getSim(l.sim.id); if (s) mountSim(s, host, { guiado: true }); }
+    if (l.sim && !labPropio) { const s = getSim(l.sim.id); if (s) mountSim(conGuia(s), host, { guiado: true }); }
     return h('div', {}, h('div', { class: 'pagehead' }, h('h1', {}, l.titulo), u ? h('p', { class: 'lede' }, `Paso del tema: ${u.titulo}`) : null),
       ...l.ejemplos.map((e, i) => h('article', { class: 'view-card' }, h('span', { class: 'sheetno' }, `Vista ${i + 1} · ${names[e.angulo] ?? e.angulo}`), h('h3', { style: 'margin-top:10px' }, e.titulo), h('p', {}, e.texto))),
       ...(host.childElementCount ? [h('h2', { style: 'margin-top:34px' }, 'Pruébalo tú'), host] : []), h('div', { class: 'box trick' }, h('span', { class: 'hand' }, 'Truco'), h('p', { style: 'margin:6px 0 0' }, l.truco)),

@@ -91,6 +91,37 @@ Cualquier hoja puede tener un paso `"k": "escena"` con los mismos `capas` y `mar
 ## Validar
 `npm run validar` revisa expresiones, tipos de capa, parámetros de retos y experimentos, y que cada laboratorio JSON iguale las medidas del que reemplaza (pruebas numéricas).
 
+## Guiones de laboratorio (`content/guias/<id del laboratorio>.json`)
+
+Convierten un laboratorio en un recorrido guiado, paso a paso. Sin guion, el recorrido usa los experimentos del laboratorio.
+
+```json
+{
+  "sim": "fis.ohm",
+  "pregunta": "Pregunta para la exploración libre del final",
+  "claves": ["V", "R1"],
+  "pasos": [
+    {
+      "id": "paralelo",
+      "titulo": "En paralelo, menos que la menor",
+      "pregunta": "Contexto y pregunta del paso",
+      "setup": { "R2": 6, "R3": 3 },
+      "prediccion": { "opciones": ["9 Ω", "4,5 Ω", "2 Ω"], "correcta": 2 },
+      "cambio": { "V": 24 },
+      "controles": ["R3"],
+      "meta": { "texto": "Mueve **R3** hasta que…", "checks": [{ "measure": "R_paralelo", "target": 3, "tol": 0.05 }], "solucion": { "R3": 6 } },
+      "pista": "Opcional",
+      "explicacion": "Por qué pasa, con fórmulas en $…$"
+    }
+  ]
+}
+```
+
+- **Orden de cada paso:** predicción (opcional) → `cambio` aplicado al escenario (opcional) → meta (opcional) → explicación.
+- **Valores:** `setup`, `cambio` y `solucion` usan las claves de los controles del laboratorio (`params`).
+- **Meta:** `checks.measure` usa las medidas del laboratorio (`measureLabels`). La meta se comprueba sola cuando termina la simulación. Si el estudiante pulsa «Ver cómo se logra», se aplica `solucion`.
+- **Qué revisa `npm run validar`:** que el laboratorio, los controles y las medidas existan, que la meta no venga cumplida desde el `setup` y que `solucion` la cumpla, moviendo solo los `controles` del paso.
+
 ## Formato cuadernillo (como el examen real)
 **Bloques de contexto** (`content/bloques/*.json` o `bloques` dentro de un pack): `{ "id", "area", "encabezado"?, "titulo"?, "texto"?, "figuras"?, "fuente"? }`. Una pregunta lo usa con `"bloque": "<id>"`; se muestra «RESPONDE LAS PREGUNTAS X A Y DE ACUERDO CON LA SIGUIENTE INFORMACIÓN» y el simulacro nunca separa las preguntas de un mismo bloque. `texto` separa párrafos con una línea en blanco.
 
