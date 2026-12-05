@@ -15,8 +15,15 @@ const decirEn = (s: string) => s.replace(/^(Choose the correct option|Complete|S
 const oirBar = (enun: string) => h('div', { class: 'oir' }, h('button', { class: 'oirb', type: 'button', 'data-en': decirEn(enun) }, h('i', { class: 'spki' }), 'Escuchar'), h('button', { class: 'oirb', type: 'button', 'data-en': decirEn(enun), 'data-lento': '1' }, h('i', { class: 'spki' }), 'Despacio'));
 export const dots = (n: number) => h('span', { class: 'dots', role: 'img', 'aria-label': `Nivel ${n} de 4` }, ...[1, 2, 3, 4].map((i) => h('i', { class: i <= n ? 'on' : '' })));
 
-/** Pregunta de opción múltiple o reto con simulador. `onDone(ok)` se llama una sola vez. Atajos: A–D o 1–4. */
-export function renderQuestion(q: Question, onDone: (ok: boolean) => void, opts: { feedback?: boolean; ayuda?: 'siempre' | 'despues'; rango?: string; sinBloque?: boolean; revisar?: { elegida: number }; examen?: { elegida: number; onPick: (i: number) => void } } = {}): HTMLElement {
+/** Texto de contenido aún sin escribir: no se muestra al estudiante como si fuera una explicación. */
+const pendiente = (s?: string) => !s || /^\s*pendiente de/i.test(s);
+
+/**
+ * Pregunta de opción múltiple o reto con simulador. `onDone(ok)` se llama una sola vez. Atajos: A–D o 1–4.
+ * Práctica y diagnóstico: elegir una opción solo la selecciona; la respuesta se registra al pulsar «Comprobar» o «Confirmar».
+ * Examen: cada clic cambia la respuesta guardada. Revisión: muestra la respuesta dada sin registrar nada.
+ */
+export function renderQuestion(q: Question, onDone: (ok: boolean) => void, opts: { feedback?: boolean; ayuda?: 'siempre' | 'despues'; rango?: string; sinBloque?: boolean; revisar?: { elegida: number }; examen?: { elegida: number; onPick: (i: number) => void }; confirmar?: string; onAnswer?: (i: number) => void } = {}): HTMLElement {
   const feedback = opts.feedback !== false;
   const sim = q.tipo === 'reto' && q.sim;
   const ayuda = opts.ayuda ?? 'despues';
@@ -47,45 +54,66 @@ export function renderQuestion(q: Question, onDone: (ok: boolean) => void, opts:
   const hoja = crearHoja(q, feedback, st);
   right.append(hoja.el);
   if (q.hoja && feedback) { box.classList.add('dos'); box.append(right); }
+  // Selección reversible: en práctica y diagnóstico la respuesta se envía con un botón explícito.
+  const conBoton = !opts.examen && !opts.revisar;
+  let sel = -1;
+  const bOk = conBoton ? h('button', { class: 'btn primary comprobar', type: 'button', disabled: true, onclick: () => { if (sel >= 0) evaluar(sel); } }, opts.confirmar ?? (feedback ? 'Comprobar respuesta' : 'Confirmar respuesta')) as HTMLButtonElement : null;
+  if (bOk) list.after(h('div', { class: 'qacc' }, bOk));
   let pista: HTMLElement | null = null;
   if (q.hoja && feedback && ayuda === 'despues') {
     hoja.el.hidden = true; hoja.ficha.el.hidden = true; right.hidden = true;
     const abrir = () => { right.hidden = false; hoja.el.hidden = false; hoja.ficha.el.hidden = false; hoja.ir('tema'); pista?.remove(); right.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-    pista = h('div', { class: 'tryfirst' }, h('p', {}, 'Inténtala tú primero. Piensa qué te piden y qué datos tienes.'), h('button', { class: 'btn sm', type: 'button', onclick: abrir }, 'Necesito ayuda'));
-    list.after(pista);
+    pista = h('div', { class: 'tryfirst' }, h('p', {}, 'Inténtala tú primero. Piensa qué te piden y qué datos tienes.'), h('button', { class: 'btn sm', type: 'button', onclick: abrir }, 'Necesito una pista'));
+    (bOk?.parentElement ?? list).after(pista);
   }
   function choose(i: number) {
     if (opts.examen) { btns.forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.classList.toggle('picked', k === i); }); opts.examen.onPick(i); return; }
     if (done) return;
+    if (bOk && i >= 0) { sel = i; btns.forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.classList.toggle('picked', k === i); }); bOk.disabled = false; return; }
+    evaluar(i);
+  }
+  function evaluar(i: number) {
+    if (done) return;
     const ok = i === q.correcta;
     box.classList.add('resp');
-    if (i < 0) { btns.forEach((b, k) => { (b as HTMLButtonElement).disabled = true; if (k === q.correcta) b.classList.add('right'); }); pista?.remove(); hoja.todo(true); right.hidden = false; hoja.el.hidden = false; hoja.ficha.el.hidden = false; left.append(h('div', { class: 'fb bad', role: 'status' }, h('span', { class: 'hand' }, 'La dejaste en blanco'), h('p', { html: rich(q.explicacion) }))); finish(false); return; }
-    btns.forEach((b, k) => { (b as HTMLButtonElement).disabled = true; if (feedback && k === q.correcta) b.classList.add('right'); });
+    bOk?.parentElement?.remove();
+    opts.onAnswer?.(i);
+    const expl = pendiente(q.explicacion) ? (q.hoja ? 'Esta pregunta aún no tiene un resumen escrito. Abre la explicación paso a paso para ver cómo se resuelve.' : 'Esta pregunta aún no tiene explicación escrita.') : q.explicacion;
+    if (i < 0) { btns.forEach((b, k) => { (b as HTMLButtonElement).disabled = true; if (k === q.correcta) b.classList.add('right'); }); pista?.remove(); hoja.todo(true); right.hidden = false; hoja.el.hidden = false; hoja.ficha.el.hidden = false; left.append(h('div', { class: 'fb bad', role: 'status' }, h('span', { class: 'hand' }, 'La dejaste en blanco'), h('p', { html: rich(expl) }))); finish(false); return; }
+    btns.forEach((b, k) => { (b as HTMLButtonElement).disabled = true; b.classList.remove('picked'); if (feedback && k === q.correcta) b.classList.add('right'); });
     btns[i].setAttribute('aria-checked', 'true');
     if (feedback) {
       pista?.remove(); const yaAbierta = !right.hidden; hoja.todo(true); right.hidden = false; hoja.el.hidden = false; hoja.ficha.el.hidden = false; if (!yaAbierta) hoja.ir('expl');
       btns[i].classList.add(ok ? 'right' : 'wrong');
-      const why = !ok && q.distractores[i] ? h('p', { html: '<b>Por qué tienta:</b> ' + rich(q.distractores[i]) }) : null;
-      left.append(h('div', { class: 'fb ' + (ok ? 'ok' : 'bad'), role: 'status' }, h('span', { class: 'hand' }, ok ? '¡Bien!' : 'Todavía no'), why, h('p', { html: rich(q.explicacion) }), q.hoja ? h('button', { class: 'btn sm', type: 'button', onclick: () => { hoja.ir('expl'); right.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, 'Que el profe me lo explique') : null));
+      const elegiste = h('p', { class: 'fbsel' }, ok ? `Elegiste la ${L[i]}, que es la correcta.` : `Elegiste la ${L[i]}. La correcta es la ${L[q.correcta]}.`);
+      const why = !ok && !pendiente(q.distractores[i]) ? h('p', { html: '<b>Por qué tienta la ' + L[i] + ':</b> ' + rich(q.distractores[i]) }) : null;
+      left.append(h('div', { class: 'fb ' + (ok ? 'ok' : 'bad'), role: 'status' }, h('span', { class: 'hand' }, ok ? 'Respuesta correcta' : 'Revisemos esta respuesta'), elegiste, why, h('p', { html: rich(expl) }), q.hoja ? h('button', { class: 'btn sm', type: 'button', onclick: () => { hoja.ir('expl'); right.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, 'Ver explicación paso a paso') : null));
       if (q.sim) { const s = getSim(q.sim.id); if (s) left.append(h('a', { class: 'btn sm', style: 'margin-top:12px', href: `#/sim/${s.id}` }, 'Verlo en el laboratorio')); }
     } else btns[i].classList.add('picked');
     finish(ok);
   }
   vincularDatos(box, q.hoja?.marcas, q.enunciado);
   if (opts.examen && opts.examen.elegida >= 0) { btns[opts.examen.elegida]?.setAttribute('aria-checked', 'true'); btns[opts.examen.elegida]?.classList.add('picked'); }
-  if (opts.revisar) queueMicrotask(() => choose(opts.revisar!.elegida));
+  if (opts.revisar) queueMicrotask(() => evaluar(opts.revisar!.elegida));
   return box;
 }
 
-/** Atajos globales: A–H / 1–8 eligen opción, Enter pasa a la siguiente. */
+/** Atajos: A–H / 1–8 eligen opción; flechas recorren las opciones; Enter comprueba o pasa a la siguiente. Solo con una pregunta en pantalla y fuera de campos de texto. */
 export function initKeys() {
   document.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
-    if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-    const q = document.querySelector('.qcard[data-kind="mc"]');
-    if (!q) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
+    const qs = document.querySelectorAll('.qcard[data-kind="mc"]');
+    if (qs.length !== 1) return;
+    const q = qs[0], ops = [...q.querySelectorAll<HTMLButtonElement>('.opt')];
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && ops.includes(t as HTMLButtonElement)) {
+      e.preventDefault(); const j = (ops.indexOf(t as HTMLButtonElement) + (e.key === 'ArrowDown' ? 1 : ops.length - 1)) % ops.length; ops[j].focus(); return;
+    }
     const k = e.key.toLowerCase(), idx = k.length === 1 && 'abcdefgh'.indexOf(k) >= 0 ? 'abcdefgh'.indexOf(k) : k.length === 1 && '12345678'.indexOf(k) >= 0 ? '12345678'.indexOf(k) : -1;
-    if (idx >= 0) { const b = q.querySelectorAll<HTMLButtonElement>('.opt')[idx]; if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
-    if (e.key === 'Enter') { const n = document.querySelector<HTMLButtonElement>('button.next'); if (n && t.tagName !== 'BUTTON') { e.preventDefault(); n.click(); } }
+    if (idx >= 0) { const b = ops[idx]; if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
+    if (e.key === 'Enter' && t.tagName !== 'BUTTON' && t.tagName !== 'A') {
+      const c = q.querySelector<HTMLButtonElement>('button.comprobar:not(:disabled)') ?? document.querySelector<HTMLButtonElement>('button.next:not(:disabled)');
+      if (c) { e.preventDefault(); c.click(); }
+    }
   });
 }

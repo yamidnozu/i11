@@ -1002,3 +1002,45 @@ body.foco .crumb{display:none}
 .ruta .aqui .ec{border-color:var(--accent,currentColor);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#0E5A6B) 25%,transparent)}
 .ruta h3{display:flex;gap:8px;align-items:center;margin:0 0 4px;font-size:1.05rem}.ruta p{margin:0 0 10px;opacity:.85}
 @media(max-width:560px){.quiero{grid-template-columns:1fr}}
+
+
+/* ===== Rediseño UX fase 1: flujo de estudio ===== */
+/* Hoy: una acción principal, dos alternativas como enlaces y un resumen pequeño */
+.eyebrow{margin:0 0 .3rem;color:var(--acc);font-weight:600;font-size:.9rem;letter-spacing:.02em}
+.hoymain{padding:clamp(1.2rem,4vw,2.6rem) 0 1.2rem;max-width:44rem}
+.hoymain h1{margin:0 0 .5rem;font-size:clamp(1.6rem,4.5vw,2.3rem);line-height:1.15}
+.hoymain .lede{margin:0 0 1.2rem}
+.hoyalt{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:baseline;padding:.9rem 0;border-top:1px solid var(--line);max-width:44rem}
+.hoyalt span{color:var(--mut)}
+.hoyalt a{color:var(--acc);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.hoyres{color:var(--mut);max-width:44rem;margin:.2rem 0 1.4rem}
+/* Pregunta: botón de comprobar bajo las opciones y feedback con texto */
+.qacc{margin:.8rem 0 .2rem}
+.qacc .btn{min-height:44px}
+.opt{min-height:44px}
+.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fb .fbsel{font-weight:600;margin:.3rem 0}
+.opt.right::after{content:"✓ Correcta"}.opt.wrong::after{content:"✕ Tu respuesta"}
+.opt.wrong{border-color:var(--bad)}
+/* Diagnóstico */
+.diagintro{max-width:44rem;margin:0 0 1rem}.diagintro p{margin:.35rem 0}
+.diagnota{margin:.4rem 0}
+.diagrev{margin-top:1.6rem;border-top:1px solid var(--line);padding-top:.8rem}
+.diagrev>summary,.diagq>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.diagq{border-bottom:1px solid var(--line);padding:.1rem 0}
+/* Menú «Más» */
+.masbtn{width:auto;gap:.35rem;padding:0 .7rem}.masbtn span{font-size:.9rem;font-weight:600}
+.palmenu .maslink{display:flex;align-items:center;min-height:44px;padding:0 .6rem;color:var(--ink);text-decoration:none;border-radius:6px}
+.palmenu .maslink:hover,.palmenu .maslink:focus-visible{background:var(--panel2)}
+.palmenu .mash{margin:.6rem .6rem .1rem;font-weight:600;border-top:1px solid var(--line);padding-top:.6rem}
+.palmenu .fine{margin:0 .6rem .4rem}
+/* Celular: durante una sesión, la barra de la actividad queda arriba y el dock se oculta (la barra tiene «Salir») */
+@media (max-width:999px){
+  body.actividad .dock{display:none}
+  .sesionbar{position:sticky;top:0;z-index:45;background:var(--bg);padding:.45rem 0}
+  /* «Siguiente pregunta» abajo, al alcance del pulgar, solo cuando ya se puede usar */
+  .sesionbar .next:disabled{display:none}
+  .sesionbar .next{position:fixed;left:0;right:0;bottom:0;z-index:46;border-radius:0;min-height:52px;padding-bottom:env(safe-area-inset-bottom);margin:0}
+  body.actividad main{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .qcard.dos .qright{max-height:none;overflow:visible}
+}

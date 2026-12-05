@@ -9,7 +9,7 @@ import { AREAS, AREA_IDS, type AreaId } from '../adaptive/areas';
 import { eap, type Resp } from '../adaptive/irt';
 import { areaScore, areaSE, globalScore, globalSE } from '../adaptive/score';
 import { record, itemOf, syncSoon } from '../state/store';
-import { head, DISCLAIMER } from './pages';
+import { head, DISCLAIMER, botonesInicio } from './pages';
 import { crearPad } from './pad';
 import { nivelesPanel } from './niveles';
 
@@ -36,7 +36,7 @@ export function examenVista(def: SimulacroDef): HTMLElement {
       ...armarExamen({ ...def, barajar: false }).map((x) => h('table', { class: 'simtab' }, h('caption', {}, `${x.titulo} · ${x.minutos} min en un solo reloj`), h('thead', {}, h('tr', {}, h('th', {}, 'Prueba'), h('th', {}, 'Preguntas'))),
         h('tbody', {}, ...x.pruebas.map((c) => h('tr', {}, h('td', {}, c.titulo), h('td', {}, String(c.ids.length))))))),
       h('p', { class: 'fine' }, `Total: ${r.preguntas} preguntas. Funciona como el cuadernillo real: dentro de cada sesión te mueves libremente entre preguntas, puedes cambiar respuestas y marcar las dudosas. Hay hoja de respuestas y hoja de operaciones. No hay ayudas ni correcciones hasta que entregues; al final tienes la revisión completa con explicación de cada pregunta. Tu avance se guarda.`),
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: empezar }, st ? 'Empezar de nuevo' : 'Empezar'), ...(st ? [h('button', { class: 'btn', type: 'button', onclick: run }, 'Continuar donde iba')] : [])));
+      botonesInicio(!!st && st.fase !== 'fin', run, empezar), ...(st && st.fase === 'fin' ? [h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: run }, 'Ver el último resultado'))] : []));
   };
   function empezar() { st = { id: def.id, ses: armarExamen(def), s: 0, fase: 'pausa', end: 0, resp: {}, marca: {}, cur: 0, ent: [] }; persist(); run(); }
 

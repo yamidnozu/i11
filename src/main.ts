@@ -12,6 +12,7 @@ import { listSims } from './core/registry';
 import { initKeys } from './ui/question';
 import { initNav, current, query } from './ui/nav';
 import { ico } from './ui/icons';
+import { temaDe } from './ui/contexto';
 import { refreshEntitlement, hasPremium } from './state/store';
 
 registerAll();
@@ -37,19 +38,25 @@ const PALETAS: { id: string; n: string; c: string }[] = [{ id: '', n: 'Océano',
 const pal = () => { try { return localStorage.getItem('saber11.paleta') ?? ''; } catch { return ''; } };
 const aplicaPaleta = (id: string) => { if (id) document.documentElement.dataset.paleta = id; else delete document.documentElement.dataset.paleta; };
 aplicaPaleta(hasPremium() ? pal() : '');
-const palBtn = h('button', { class: 'iconbtn', type: 'button', 'aria-label': 'Elegir paleta de color', 'aria-haspopup': 'true', html: ico('palette', 20), title: 'Colores' });
-const palMenu = h('div', { class: 'palmenu', hidden: true, role: 'menu' });
-const pintaPal = () => palMenu.replaceChildren(h('p', { class: 'fine' }, hasPremium() ? 'Elige los colores de la plataforma.' : 'Colores premium: el contenido es gratis para todos.'), ...PALETAS.map((p) => { const lock = !!p.id && !hasPremium(); return h('button', { class: 'palopt', type: 'button', role: 'menuitem', 'aria-current': String(pal() === p.id), onclick: () => { if (lock) { palMenu.hidden = true; location.hash = '#/pago'; return; } try { localStorage.setItem('saber11.paleta', p.id); } catch { /* */ } aplicaPaleta(p.id); pintaPal(); } }, h('i', { style: `background:${p.c}` }), h('span', {}, p.n), lock ? h('small', {}, 'Premium') : null); }));
-palBtn.addEventListener('click', () => { pintaPal(); palMenu.hidden = !palMenu.hidden; });
-document.addEventListener('click', (e) => { if (!palMenu.hidden && !(e.target as HTMLElement).closest('.palwrap')) palMenu.hidden = true; });
-const mapBtn = h('a', { class: 'iconbtn', href: '#/mapa', title: 'Mapa de la plataforma', 'aria-label': 'Mapa de la plataforma', html: ico('map', 20) }) as HTMLAnchorElement;
-mapBtn.addEventListener('click', () => { const c = current(); if (c !== '/mapa') mapBtn.setAttribute('href', '#/mapa?desde=' + encodeURIComponent(c)); }, true);
+/* Menú «Más»: funciones auxiliares (biblioteca, mapa, colores) fuera de la navegación principal. */
+const palBtn = h('button', { class: 'iconbtn masbtn', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'masmenu', html: `${ico('palette', 20)}<span>Más</span>` });
+const palMenu = h('div', { class: 'palmenu', id: 'masmenu', hidden: true });
+const cierraMas = (foco = false) => { palMenu.hidden = true; palBtn.setAttribute('aria-expanded', 'false'); if (foco) palBtn.focus(); };
+const pintaPal = () => palMenu.replaceChildren(
+  h('a', { class: 'maslink', href: '#/contenido', onclick: () => cierraMas() }, 'Todo el contenido'),
+  h('a', { class: 'maslink', href: '#/mapa?desde=' + encodeURIComponent(current()), onclick: () => cierraMas() }, 'Mapa de la plataforma'),
+  h('p', { class: 'mash' }, 'Colores de la plataforma'),
+  h('p', { class: 'fine' }, hasPremium() ? 'Elige una paleta; se guarda en este dispositivo.' : 'Las paletas son la opción premium. El contenido de estudio es gratis para todos.'),
+  ...PALETAS.map((p) => { const lock = !!p.id && !hasPremium(); return h('button', { class: 'palopt', type: 'button', 'aria-pressed': String(pal() === p.id), onclick: () => { if (lock) { cierraMas(); location.hash = '#/pago'; return; } try { localStorage.setItem('saber11.paleta', p.id); } catch { /* */ } aplicaPaleta(p.id); pintaPal(); } }, h('i', { style: `background:${p.c}` }), h('span', {}, p.n), lock ? h('small', {}, 'Premium') : null); }));
+palBtn.addEventListener('click', () => { pintaPal(); const abrir = palMenu.hidden; palMenu.hidden = !abrir; palBtn.setAttribute('aria-expanded', String(abrir)); if (abrir) palMenu.querySelector<HTMLElement>('a,button')?.focus(); });
+document.addEventListener('click', (e) => { if (!palMenu.hidden && !(e.target as HTMLElement).closest('.palwrap')) cierraMas(); });
+palMenu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); cierraMas(true); } });
 const palWrap = h('div', { class: 'palwrap' }, palBtn, palMenu);
 
 const logo = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 33h30"/><path d="M5 33Q19 -4 33 33"/><path d="M5 33l15-9" stroke-dasharray="2 3.5"/><circle cx="19" cy="12.5" r="2.8" fill="currentColor" stroke="none"/></svg>';
 const links = NAV.map(([href, t]) => h('a', { href: '#' + href, 'data-r': href, title: DESC[href] }, h('span', {}, t), h('small', {}, DESC[href])));
 const dockLinks = NAV.map(([href, t, ic]) => h('a', { href: '#' + href, 'data-r': href, html: `${ico(ic, 22)}<span>${t}</span>` }));
-document.getElementById('top')!.append(h('a', { class: 'brand', href: '#/', html: `${logo}<span>Saber 11<small>laboratorio de estudio</small></span>` }), h('nav', { class: 'topnav', 'aria-label': 'Principal' }, ...links), h('div', { class: 'tools' }, mapBtn, palWrap, themeBtn));
+document.getElementById('top')!.append(h('a', { class: 'brand', href: '#/', html: `${logo}<span>Saber 11<small>laboratorio de estudio</small></span>` }), h('nav', { class: 'topnav', 'aria-label': 'Principal' }, ...links), h('div', { class: 'tools' }, palWrap, themeBtn));
 document.getElementById('dock')!.append(...dockLinks);
 
 function mark(path: string) {
@@ -60,7 +67,15 @@ function mark(path: string) {
 }
 
 /** Modo enfoque: mientras se resuelve una pregunta, la pantalla no se desplaza; cada panel lleva su propio desplazamiento. */
-new MutationObserver(() => document.body.classList.toggle('foco', !!app.querySelector('.qcard[data-kind="mc"]:not([data-libre])'))).observe(app, { childList: true, subtree: true });
+// Solo en pantallas anchas: en el celular la pregunta y su explicación se leen con el desplazamiento normal, sin paneles diminutos.
+const ancho = matchMedia('(min-width:1000px)');
+const modoActividad = () => {
+  const q = !!app.querySelector('.qcard[data-kind="mc"]:not([data-libre])');
+  document.body.classList.toggle('foco', q && ancho.matches);
+  document.body.classList.toggle('actividad', !!app.querySelector('.sesionbar'));
+};
+new MutationObserver(modoActividad).observe(app, { childList: true, subtree: true });
+ancho.addEventListener('change', modoActividad);
 
 /** Migas de pan: siempre se sabe dónde se está y cómo volver. */
 function migas(name: string, rest: string[]): HTMLElement | null {
@@ -68,11 +83,11 @@ function migas(name: string, rest: string[]): HTMLElement | null {
   const id = rest[0] ?? '';
   let t: [string, string?][] = [];
   switch (name) {
-    case 'unidad': t = [A, [UNIDADES_ALL.find((u) => u.id === id)?.titulo ?? 'Tema']]; break;
+    case 'unidad': { const ut = UNIDADES_ALL.find((u) => u.id === id)?.titulo ?? 'Tema'; t = rest[1] === 'practica' ? [A, [ut, `#/unidad/${id}`], ['Práctica']] : [A, [ut]]; break; }
     case 'sims': t = [A, ['Laboratorios']]; break;
-    case 'sim': t = [A, ['Laboratorios', '#/sims'], [listSims().find((x) => x.id === rest.join('/'))?.title ?? 'Laboratorio']]; break;
+    case 'sim': { const tl = listSims().find((x) => x.id === rest.join('/'))?.title ?? 'Laboratorio', u = temaDe('sim', rest.join('/')); t = u ? [A, [u.titulo, `#/unidad/${u.id}`], [tl]] : [A, ['Laboratorios', '#/sims'], [tl]]; break; }
     case 'lecciones': t = [A, ['Lecciones']]; break;
-    case 'leccion': t = [A, ['Lecciones', '#/lecciones'], ['Lección']]; break;
+    case 'leccion': { const u = temaDe('les', id); t = u ? [A, [u.titulo, `#/unidad/${u.id}`], ['Lección']] : [A, ['Lecciones', '#/lecciones'], ['Lección']]; break; }
     case 'sesion': case 'practica': t = [P, [query().get('modo') === 'repaso' ? 'Repaso' : 'Sesión de práctica']]; break;
     case 'diag': t = [P, ['Diagnóstico']]; break;
     case 'extras': t = [P, ['Actividades']]; break;

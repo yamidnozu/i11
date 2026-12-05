@@ -10,7 +10,7 @@ import { areaScore, areaSE, globalScore, globalSE } from '../adaptive/score';
 import { record, itemOf, syncSoon } from '../state/store';
 import { examenVista } from './examen';
 import { comoExamen } from '../content/simulacros';
-import { gate, head, ruler, DISCLAIMER } from './pages';
+import { gate, head, ruler, DISCLAIMER, botonesInicio } from './pages';
 
 const HKEY = 'saber11.simhist', SKEY = (id: string) => `saber11.sim.${id}`;
 interface Hist { t: number; g: number | null; ok: number; n: number }
@@ -19,12 +19,16 @@ const escribe = (k: string, v: unknown) => { try { v === null ? localStorage.rem
 const hist = (): Record<string, Hist[]> => lee(HKEY, {});
 const mmss = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 
+/** Un intento guardado que aún no se ha entregado por completo. */
+const enCursoId = (id: string) => { const st = lee<{ fase?: string; ses?: unknown } | null>(SKEY(id), null); return !!st && Array.isArray(st.ses) && st.fase !== 'fin'; };
+/** Primer simulacro con un intento sin terminar, para ofrecer retomarlo desde Hoy. */
+export const simulacroEnCurso = () => SIMULACROS.find((s) => enCursoId(s.id));
 /** Lista de simulacros disponibles (el contenido sale de JSON: content/simulacros/ o content/packs/). */
 export function simulacroTarjetas(): HTMLElement {
   const H = hist();
   return h('div', { class: 'simlist' }, ...SIMULACROS.map((s) => {
     const r = resumen(s), hs = H[s.id] ?? [], mejor = hs.reduce<number | null>((m, x) => (x.g !== null && (m === null || x.g > m) ? x.g : m), null);
-    const enCurso = !!lee(SKEY(s.id), null), ex = s.modo === 'examen';
+    const enCurso = enCursoId(s.id), ex = s.modo === 'examen';
     return h('a', { class: 'simcard', href: `#/simulacro/${s.id}` },
       h('b', {}, s.nombre), s.descripcion ? h('span', { class: 'sd' }, s.descripcion) : null,
       h('span', { class: 'sm' }, ex ? `${r.preguntas} preguntas · ${s.sesiones?.length ?? 0} ${(s.sesiones?.length ?? 0) === 1 ? 'sesión' : 'sesiones'} · ${r.minutos} min` : `${r.preguntas} preguntas · ${s.secciones.length} ${s.secciones.length === 1 ? 'prueba' : 'pruebas'} · ${r.minutos} min`),
@@ -56,7 +60,7 @@ function vista(def: SimulacroDef): HTMLElement {
       h('table', { class: 'simtab' }, h('thead', {}, h('tr', {}, h('th', {}, 'Sección'), h('th', {}, 'Preguntas'), h('th', {}, 'Tiempo'))),
         h('tbody', {}, ...def.secciones.map((c) => h('tr', {}, h('td', {}, c.titulo), h('td', {}, String(c.preguntas?.length ?? Math.min(c.auto?.n ?? 0, QUESTIONS.filter((q) => q.tipo !== 'reto' && (!c.auto?.area || q.area === c.auto.area)).length))), h('td', {}, `${c.minutos} min`))))),
       h('p', { class: 'fine' }, `En total: ${r.preguntas} preguntas y ${r.minutos} minutos. Cada sección tiene su reloj y empieza cuando tú lo decides. Si se acaba el tiempo, pasas a la siguiente y lo que quedó sin responder cuenta como incorrecto. Si cierras la página, tu avance se guarda.`),
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: empezar }, st ? 'Empezar de nuevo' : 'Empezar'), ...(st ? [h('button', { class: 'btn', type: 'button', onclick: run }, 'Continuar donde iba')] : [])));
+      botonesInicio(!!st, run, empezar));
   };
 
   function empezar() { st = { id: def.id, sec: armar(def), s: 0, i: 0, ans: {}, end: 0, ini: Date.now() }; persist(); run(); }

@@ -12,6 +12,8 @@ import { areaScore, areaSE, globalScore, globalSE } from '../adaptive/score';
 import { NIVELES, nivelIndex } from '../content/niveles';
 import { nivelesPanel } from './niveles';
 import { record, itemOf, summary, load, save, hasAccess, dueCards, syncSoon, day, touch } from '../state/store';
+import { DIAG_MAX, diagEstado, diagIniciar, diagElegida, diagTerminar } from '../state/diag';
+import { temaDe, siguientePaso } from './contexto';
 import { listSims, getSim } from '../core/registry';
 import { mountSim } from '../core/engine';
 import { drawThumb } from '../core/thumb';
@@ -53,9 +55,13 @@ function plate(s: SimConfig): HTMLElement {
       h('div', { class: 'plate-meta' }, dots(s.nivel), h('span', {}, `~${s.tiempoMin} min`))));
 }
 
+/** «Continuar» va primero si hay un intento guardado; empezar de nuevo pide confirmación porque borra ese intento. */
+export const botonesInicio = (hay: boolean, seguir: () => void, empezar: () => void) => h('div', { class: 'row' }, ...(hay
+  ? [h('button', { class: 'btn primary', type: 'button', onclick: seguir }, 'Continuar donde iba'), h('button', { class: 'btn', type: 'button', onclick: () => { if (confirm('¿Empezar de nuevo? Se borra el intento guardado y sus respuestas.')) empezar(); } }, 'Empezar de nuevo')]
+  : [h('button', { class: 'btn primary', type: 'button', onclick: empezar }, 'Empezar')]));
 export function gate(content: () => HTMLElement): HTMLElement {
   if (hasAccess()) return content();
-  return h('div', { class: 'box lock' }, icon('lock', 30), h('h2', {}, 'Contenido de pago'), h('p', {}, 'El diagnóstico y los laboratorios son gratis. La práctica adaptativa, las lecciones completas y los simulacros requieren el acceso de 12 meses (COP 29.900).'), h('a', { class: 'btn primary', href: '#/pago' }, 'Obtener acceso'));
+  return h('div', { class: 'box' }, h('h2', {}, 'Esta sección no está disponible ahora'), h('p', {}, 'Todo el contenido de estudio es gratuito. Mientras se restablece, puedes seguir con los temas.'), h('a', { class: 'btn primary', href: '#/aprender' }, 'Ir a Aprender'));
 }
 
 export function home(): HTMLElement {
@@ -102,13 +108,17 @@ export function simPage(id: string): HTMLElement {
   const s = getSim(id);
   if (!s) return h('div', {}, head('Laboratorio no encontrado'), h('a', { class: 'btn', href: '#/sims' }, 'Volver a los laboratorios'));
   const sims = listSims(), nx = sims[(sims.findIndex((x) => x.id === s.id) + 1) % sims.length];
+  const u = temaDe('sim', s.id), sig = u ? siguientePaso(u, 'sim') : null;
   const host = h('div');
+  // Desde un tema: el botón principal lleva al siguiente paso de ese tema. Exploración libre: al siguiente laboratorio.
+  const pie = u && sig
+    ? h('div', { class: 'row between', style: 'margin-top:34px' }, h('a', { class: 'btn', href: `#/unidad/${u.id}` }, `Volver a ${u.titulo}`), h('a', { class: 'btn primary', href: sig.href }, sig.texto))
+    : h('div', { class: 'row between', style: 'margin-top:34px' }, h('a', { class: 'btn', href: '#/sims' }, 'Todos los laboratorios'), h('a', { class: 'btn primary', href: `#/sim/${nx.id}` }, `Siguiente laboratorio: ${nx.title.split(':')[0]}`));
   const page = h('div', {},
-    h('div', { class: 'pagehead' }, h('a', { class: 'crumb', href: '#/sims' }, '← Todos los laboratorios'), h('h1', {}, s.title),
+    h('div', { class: 'pagehead' }, h('h1', {}, s.title),
       s.learn ? h('p', { class: 'lede', html: rich(s.learn.resumen) }) : null,
-      h('div', { class: 'meta' }, h('span', { class: 'sheetno' }, `Laboratorio ${sheetNo(s)}`), h('span', { class: 'tag', style: 'margin:0' }, grupo(s)), dots(s.nivel), h('span', {}, `~${s.tiempoMin} min`))),
-    host,
-    h('div', { class: 'row between', style: 'margin-top:34px' }, h('a', { class: 'btn', href: '#/sims' }, 'Todos los laboratorios'), h('a', { class: 'btn primary', href: `#/sim/${nx.id}` }, `Siguiente: ${nx.title.split(':')[0]}`)));
+      h('div', { class: 'meta' }, u ? h('span', { class: 'tag', style: 'margin:0' }, `Paso del tema: ${u.titulo}`) : h('span', { class: 'sheetno' }, `Laboratorio ${sheetNo(s)}`), h('span', { class: 'tag', style: 'margin:0' }, grupo(s)), dots(s.nivel), h('span', {}, `~${s.tiempoMin} min`))),
+    host, pie);
   touch('sim:' + s.id);
   mountSim(s, host, { sheet: sheetNo(s) });
   return page;
@@ -121,11 +131,15 @@ export function lessons(id?: string): HTMLElement {
     if (!l) return h('div', {}, head('Lección no encontrada'), h('a', { class: 'btn', href: '#/lecciones' }, 'Volver'));
     const names: Record<string, string> = { cotidiano: 'En la calle', dato_real: 'Con datos reales', grafico_tabla: 'En un gráfico o tabla', formal: 'La versión formal', error_tipico: 'El error típico' };
     touch('les:' + l.id);
+    const u = temaDe('les', l.id), sig = u ? siguientePaso(u, 'les') : null;
+    // Si el tema ya tiene su propio paso de laboratorio, no se repite aquí: el botón final lleva a él.
+    const labPropio = !!sig && sig.href.startsWith('#/sim/') && l.sim?.id === u?.sim;
     const host = h('div');
-    if (l.sim) { const s = getSim(l.sim.id); if (s) mountSim(s, host); }
-    return h('div', {}, h('div', { class: 'pagehead' }, h('a', { class: 'crumb', href: '#/lecciones' }, '← Lecciones'), h('h1', {}, l.titulo)),
+    if (l.sim && !labPropio) { const s = getSim(l.sim.id); if (s) mountSim(s, host); }
+    return h('div', {}, h('div', { class: 'pagehead' }, h('h1', {}, l.titulo), u ? h('p', { class: 'lede' }, `Paso del tema: ${u.titulo}`) : null),
       ...l.ejemplos.map((e, i) => h('article', { class: 'view-card' }, h('span', { class: 'sheetno' }, `Vista ${i + 1} · ${names[e.angulo] ?? e.angulo}`), h('h3', { style: 'margin-top:10px' }, e.titulo), h('p', {}, e.texto))),
-      h('h2', { style: 'margin-top:34px' }, 'Pruébalo tú'), host, h('div', { class: 'box trick' }, h('span', { class: 'hand' }, 'Truco'), h('p', { style: 'margin:6px 0 0' }, l.truco)));
+      ...(host.childElementCount ? [h('h2', { style: 'margin-top:34px' }, 'Pruébalo tú'), host] : []), h('div', { class: 'box trick' }, h('span', { class: 'hand' }, 'Truco'), h('p', { style: 'margin:6px 0 0' }, l.truco)),
+      u && sig ? h('div', { class: 'row between', style: 'margin-top:28px' }, h('a', { class: 'btn', href: `#/unidad/${u.id}` }, `Volver a ${u.titulo}`), h('a', { class: 'btn primary', href: sig.href }, sig.texto)) : null);
   });
 }
 
@@ -145,11 +159,19 @@ export function resultView(): HTMLElement {
 }
 
 /** Diagnóstico adaptativo: gratis. Round-robin por área, ítem de máxima información (top-3 aleatorio). */
+/** Sin ayudas ni corrección durante la medición; cada respuesta se guarda al confirmarla, así que se puede salir y retomar. */
 export function diagnostic(): HTMLElement {
-  const root = h('div'), MAX = 15;
+  const root = h('div'), MAX = DIAG_MAX;
   const resp: Record<string, Resp[]> = {};
   const used = new Set<string>();
   let n = 0;
+  const reconstruir = () => {
+    for (const k of Object.keys(resp)) delete resp[k];
+    used.clear();
+    const r = diagEstado().respuestas;
+    for (const a of r) { const q = QUESTIONS.find((x) => x.id === a.qid); if (!q) continue; used.add(q.id); (resp[q.area] ??= []).push({ item: itemOf(q), correct: a.ok }); }
+    n = r.length;
+  };
   function next() {
     root.replaceChildren();
     if (n >= MAX) return finish();
@@ -159,15 +181,41 @@ export function diagnostic(): HTMLElement {
     const pick = pickItem(th, pool, rnd) ?? pickItem(0, mcs().filter((q) => !used.has(q.id)).map((q) => ({ q, item: itemOf(q) })), rnd);
     if (!pick) return finish();
     used.add(pick.q.id);
-    const sh = h('p', { class: 'sighint', role: 'status' }, 'Elige una respuesta para continuar');
-    root.append(head('Diagnóstico'), h('div', { class: 'progline' }, ruler(MAX, n), h('span', {}, `${n + 1} / ${MAX}`)),
-      sh, renderQuestion(pick.q, (ok) => { sh.remove(); (resp[pick.q.area] ??= []).push({ item: pick.item, correct: ok }); record(pick.q, ok, 'diag'); syncSoon(); n++; root.append(h('button', { class: 'btn primary next', type: 'button', onclick: next }, n >= MAX ? 'Ver resultado' : 'Siguiente')); }));
+    const bar = h('div', { class: 'sesionbar' }, h('a', { class: 'btn sm', href: '#/' }, 'Salir y seguir después'), h('div', { class: 'sinfo' }, h('b', {}, 'Diagnóstico'), ruler(MAX, n), h('span', {}, `Pregunta ${n + 1} de ${MAX}`)));
+    root.append(bar, h('p', { class: 'fine diagnota' }, 'Sin ayudas ni corrección por ahora: al final ves tu nivel y puedes revisar cada respuesta. Tus respuestas se guardan al confirmarlas.'),
+      renderQuestion(pick.q, (ok) => { (resp[pick.q.area] ??= []).push({ item: pick.item, correct: ok }); record(pick.q, ok, 'diag'); syncSoon(); n++; next(); },
+        { feedback: false, confirmar: n + 1 >= MAX ? 'Confirmar y ver resultado' : 'Confirmar y seguir', onAnswer: (i) => diagElegida(pick.q.id, i) }));
+    root.querySelector<HTMLElement>('.opt')?.focus({ preventScroll: true });
   }
   function finish() {
-    root.replaceChildren(head('Tu diagnóstico', 'Así queda tu radar con lo que respondiste. Entre más preguntas respondas, más precisa será la estimación.'), resultView(), h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/' }, 'Ver mi ruta de estudio'), h('a', { class: 'btn', href: '#/panel' }, 'Ver mi progreso')));
+    diagTerminar();
+    const { respuestas, elegidas } = diagEstado();
+    const rev = h('details', { class: 'diagrev' }, h('summary', {}, `Revisar tus ${respuestas.length} respuestas`),
+      h('p', { class: 'fine' }, 'Abre cada pregunta para ver la correcta y su explicación. Revisar no cambia tu resultado.'),
+      ...respuestas.map((a, i) => {
+        const q = QUESTIONS.find((x) => x.id === a.qid); if (!q) return null;
+        const d = h('details', { class: 'diagq' }, h('summary', {}, `${i + 1}. ${AREAS[q.area].nombre} · ${a.ok ? 'Correcta' : 'Incorrecta'}`));
+        d.addEventListener('toggle', () => { if (d.open && d.childElementCount === 1) d.append(renderQuestion(q, () => undefined, { revisar: { elegida: elegidas[q.id] ?? -1 }, ayuda: 'siempre' })); });
+        return d;
+      }));
+    root.replaceChildren(head('Tu diagnóstico', 'Este es tu punto de partida, no una nota. Con más práctica la estimación se vuelve más precisa.'), resultView(), h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#/' }, 'Ver mi siguiente paso'), h('a', { class: 'btn', href: '#/panel' }, 'Ver mi progreso')), rev);
   }
-  root.append(head('Diagnóstico', 'Responde sin buscar nada: queremos saber dónde estás hoy. Si no sabes una, elige la que creas más probable.'),
-    h('div', { class: 'box' }, h('p', {}, h('b', {}, 'Qué vas a hacer: '), 'responder 15 preguntas, tres por cada área. Toma unos 20 minutos.'), h('p', {}, h('b', {}, 'Para qué: '), 'no es una nota. Sirve para saber en qué área vas mejor y armar tu ruta de estudio.'), h('p', {}, h('b', {}, 'Al final: '), 'ves tu nivel por área y qué estudiar primero.'), h('p', { class: 'fine' }, 'Con teclado: A, B, C o D para elegir y Enter para continuar.'), h('button', { class: 'btn primary', type: 'button', onclick: next }, 'Empezar')));
+  const ini = diagEstado();
+  const intro = (d: typeof ini) => {
+    const curso = d.estado === 'curso', hechas = d.respuestas.length;
+    root.replaceChildren(head('Diagnóstico', curso ? `Llevas ${hechas} de ${MAX} preguntas. Sigue donde ibas.` : 'Responde sin buscar nada: queremos saber dónde estás hoy. Si no sabes una, elige la que creas más probable.'),
+      h('div', { class: 'diagintro' },
+        h('p', {}, h('b', {}, 'Qué vas a hacer: '), `responder ${MAX} preguntas, tres por cada área. Toma unos 20 minutos.`),
+        h('p', {}, h('b', {}, 'Para qué: '), 'no es una nota oficial. Sirve para saber en qué área vas mejor y armar tu ruta de estudio.'),
+        h('p', {}, h('b', {}, 'Al final: '), 'ves tu nivel estimado por área, qué estudiar primero y puedes revisar tus respuestas.'),
+        h('p', { class: 'fine' }, 'Con teclado: A, B, C o D para elegir y Enter para confirmar.')),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn primary', type: 'button', onclick: () => { if (!curso) diagIniciar(); reconstruir(); next(); } }, curso ? `Continuar diagnóstico (pregunta ${hechas + 1} de ${MAX})` : d.estado === 'hecho' ? 'Repetir el diagnóstico' : 'Empezar el diagnóstico'),
+        curso ? h('button', { class: 'btn', type: 'button', onclick: () => { if (confirm('¿Empezar de nuevo? Las respuestas que ya diste se conservan en tu historial, pero este intento vuelve a la pregunta 1.')) { diagIniciar(); reconstruir(); next(); } } }, 'Empezar de nuevo') : null));
+  };
+  // Desde Hoy («Conocer mi nivel» / «Continuar diagnóstico») se entra directo a la pregunta, sin repetir la explicación.
+  if (query().get('empezar') === '1' && ini.estado !== 'hecho') { if (ini.estado === 'nuevo') diagIniciar(); reconstruir(); next(); }
+  else intro(ini);
   return root;
 }
 
