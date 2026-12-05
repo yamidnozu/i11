@@ -8,7 +8,7 @@ export const areaScore = (area: AreaId, theta: number) => {
 
 export const areaSE = (area: AreaId, se: number) => AREAS[area].sigma * se;
 
-/** Global (0–500) = round(5·Σ w·S / Σ w); sin inglés el denominador de pesos baja a 10. */
+/** Global (0–500) = round(5·Σ w·S / Σ w). Pesos ICFES (Res. 0503/2014): 3 en cada área y 1 en inglés (Σ = 13). Solo cuentan las áreas con puntaje: sin inglés, Σ = 12. */
 export function globalScore(scores: Partial<Record<AreaId, number>>): number | null {
   let num = 0, den = 0;
   for (const id of AREA_IDS) {

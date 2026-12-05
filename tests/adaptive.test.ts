@@ -25,6 +25,10 @@ describe('puntajes', () => {
     expect(globalScore({ matematicas: 100, lectura_critica: 100, sociales: 100, ciencias: 100, ingles: 100 })).toBe(500);
     expect(globalScore({ matematicas: 50, lectura_critica: 50, sociales: 50, ciencias: 50 })).toBe(250);
   });
+  it('sociales pesa 3 e inglés 1, como en la fórmula del ICFES', () => {
+    expect(globalScore({ matematicas: 70, lectura_critica: 70, sociales: 30, ciencias: 70, ingles: 70 })).toBe(304);
+    expect(globalScore({ matematicas: 70, lectura_critica: 70, sociales: 70, ciencias: 70, ingles: 30 })).toBe(335);
+  });
 });
 describe('repaso espaciado', () => {
   it('R(0)=1 y R(S) ≈ 0.9', () => { expect(retrievability(0, 5)).toBe(1); expect(retrievability(5, 5)).toBeCloseTo(0.9, 5); });
